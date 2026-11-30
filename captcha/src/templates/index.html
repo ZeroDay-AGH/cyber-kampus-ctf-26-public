@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impostor CAPTCHA</title>
+<style>
+  :root { --bg:#f9f9f9; --box:#fafafa; --line:#d3d3d3; --fg:#222; --dim:#555; --blue:#4a90e2; --blue-d:#357ac0;
+          --green:#009e55; --red:#d93025; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
+         font:14px/1.4 Roboto,"Segoe UI",Arial,sans-serif; padding:16px; }
+  .wrap { width:100%; max-width:400px; }
+
+  /* checkbox widget */
+  .widget { display:flex; align-items:center; justify-content:space-between; width:304px; max-width:100%; height:78px;
+            background:var(--box); border:1px solid var(--line); border-radius:3px; box-shadow:0 0 4px 1px rgba(0,0,0,.08);
+            padding:0 12px; }
+  .check { display:flex; align-items:center; gap:12px; cursor:pointer; user-select:none; font-size:14px; }
+  .box { width:28px; height:28px; border:2px solid #c1c1c1; border-radius:2px; background:#fff; display:grid; place-items:center;
+         transition:border-color .15s; }
+  .check:hover .box { border-color:#b2b2b2; }
+  .box .spin { display:none; width:22px; height:22px; border:3px solid #cfe0f5; border-top-color:var(--blue);
+               border-radius:50%; animation:spin .8s linear infinite; }
+  .box svg { display:none; width:26px; }
+  .widget.loading .box { border-color:transparent; } .widget.loading .spin { display:block; }
+  .widget.ok .box { border-color:transparent; } .widget.ok .box svg { display:block; }
+  .widget.busy .check { pointer-events:none; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .brand { display:flex; flex-direction:column; align-items:center; font-size:10px; color:var(--dim); }
+  .brand .logo { width:32px; height:32px; }
+  #flag { margin-top:10px; font-family:ui-monospace,Consolas,monospace; color:var(--green); user-select:all; word-break:break-all; }
+  #err { margin-top:10px; color:var(--red); font-size:13px; }
+
+  /* challenge popup */
+  .chal { display:none; width:400px; max-width:100%; margin-top:10px; background:#fff; border:1px solid #ccc;
+          box-shadow:0 0 6px 2px rgba(0,0,0,.15); padding:7px; }
+  .chal.open { display:block; }
+  .head { background:var(--blue); color:#fff; padding:18px 16px; }
+  .head small { display:block; font-size:14px; opacity:.95; }
+  .head strong { display:block; font-size:24px; font-weight:700; line-height:1.2; }
+  .screen { position:relative; margin-top:7px; background:#000; aspect-ratio:3/1; overflow:hidden; }
+  .screen video { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:none; }
+  .screen video.on { display:block; }
+  .progress { display:flex; gap:3px; margin-top:7px; }
+  .progress i { flex:1; height:4px; background:#e0e0e0; }
+  .progress i.done { background:var(--blue); }
+  input { width:100%; margin-top:7px; border:1px solid #c6c6c6; padding:10px; font:inherit; font-size:18px;
+          letter-spacing:.15em; text-transform:uppercase; }
+  input:focus { outline:none; border-color:var(--blue); }
+  .foot { display:flex; align-items:center; justify-content:space-between; border-top:1px solid #e4e4e4;
+          margin:7px -7px -7px; padding:8px 7px 8px 12px; }
+  #timer { color:var(--dim); font-variant-numeric:tabular-nums; }
+  #timer.over { color:var(--red); }
+  button { background:var(--blue); color:#fff; border:0; border-radius:2px; padding:0 22px; height:40px; font:inherit;
+           font-weight:600; text-transform:uppercase; cursor:pointer; }
+  button:hover { background:var(--blue-d); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="widget" id="widget">
+    <label class="check" id="check">
+      <span class="box">
+        <span class="spin"></span>
+        <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#009e55" stroke-width="3"
+             stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      I'm not an impostor
+    </label>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 4a12 12 0 1 1-11.3 8" fill="none" stroke="#4a90e2" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M2 7l3 6 6-3" fill="none" stroke="#4a90e2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      CAPTCHA
+    </div>
+  </div>
+  <div id="err"></div>
+  <div id="flag"></div>
+
+  <div class="chal" id="chal">
+    <div class="head">
+      <small>Type the characters moving in</small>
+      <strong>video <span id="num">1</span> of <span id="total">{{ n }}</span></strong>
+    </div>
+    <div class="screen" id="screen"></div>
+    <div class="progress" id="progress"></div>
+    <input id="answer" autocomplete="off" spellcheck="false" placeholder="Type the text">
+    <div class="foot">
+      <span id="timer">0.00 s</span>
+      <button id="next">Next</button>
+    </div>
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const LIMIT = {{ limit }};
+let round = null, vids = [], answers = [], cur = 0, t0 = 0, raf = 0;
+
+function tick() {
+  const t = (performance.now() - t0) / 1000;
+  $('#timer').textContent = t.toFixed(2) + ' s';
+  $('#timer').classList.toggle('over', t > LIMIT);
+  raf = requestAnimationFrame(tick);
+}
+
+function show(i) {
+  vids.forEach((v, k) => { v.classList.toggle('on', k === i); k === i ? v.play().catch(() => {}) : v.pause(); });
+  $('#num').textContent = i + 1;
+  [...$('#progress').children].forEach((b, k) => b.classList.toggle('done', k < i));
+  $('#next').textContent = i === vids.length - 1 ? 'Verify' : 'Next';
+  $('#answer').focus();
+}
+
+$('#check').onclick = async e => {
+  e.preventDefault();
+  const w = $('#widget');
+  if (w.classList.contains('busy')) return;
+  w.className = 'widget busy loading';
+  $('#err').textContent = ''; $('#flag').textContent = '';
+  const r = await fetch('/api/new', { method: 'POST' });
+  round = await r.json();
+  // all videos are fetched up front; only the current one is shown
+  $('#screen').innerHTML = '';
+  vids = round.videos.map(src => {
+    const v = document.createElement('video');
+    Object.assign(v, { src, loop: true, muted: true, playsInline: true, preload: 'auto' });
+    $('#screen').appendChild(v);
+    return v;
+  });
+  $('#total').textContent = vids.length;
+  $('#progress').innerHTML = '<i></i>'.repeat(vids.length);
+  answers = []; cur = 0; $('#answer').value = '';
+  $('#chal').classList.add('open');
+  show(0);
+  cancelAnimationFrame(raf); t0 = performance.now(); tick();
+};
+
+function next() {
+  if (!round) return;
+  answers.push($('#answer').value); $('#answer').value = '';
+  if (++cur < vids.length) return show(cur);
+  submit();
+}
+$('#next').onclick = next;
+$('#answer').addEventListener('keydown', e => { if (e.key === 'Enter') next(); });
+
+async function submit() {
+  cancelAnimationFrame(raf);
+  const id = round.id; round = null;
+  vids.forEach(v => v.pause());
+  const r = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                          body: JSON.stringify({ id, answers }) });
+  const j = await r.json();
+  $('#chal').classList.remove('open');
+  if (j.ok) {
+    $('#widget').className = 'widget busy ok';
+    $('#flag').textContent = j.flag;
+  } else {
+    $('#widget').className = 'widget';
+    $('#err').textContent = j.msg;
+  }
+}
+</script>
+</body>
+</html>

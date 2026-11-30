@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch Scanner</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="card">
+  <h1>Incident Sketchpad</h1>
+  <p class="muted">
+    Saw something sus? Sketch it. The ship's scanner turns your drawing into a
+    written report and files it for the Captain to review.
+  </p>
+
+  <p class="muted small">Draw one character per cell. Leave a blank cell for a space.</p>
+  <div class="canvas-wrap">
+    <canvas id="pad" height="80"></canvas>
+  </div>
+
+  <div class="controls">
+    <button id="undo" type="button">Undo stroke</button>
+    <button id="clear" type="button">Clear</button>
+    <button id="submit" type="button" class="primary">File report</button>
+  </div>
+
+  <div class="preview">
+    <span class="muted small">Scanner reads:</span>
+    <code id="out">&nbsp;</code>
+  </div>
+
+  <details>
+    <summary>Scanner alphabet (trace these shapes)</summary>
+    <div id="chart" class="chart"></div>
+  </details>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

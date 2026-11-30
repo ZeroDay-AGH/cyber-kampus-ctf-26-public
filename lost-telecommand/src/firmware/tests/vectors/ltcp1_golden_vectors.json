@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "contract": "LTCP/1",
+  "classification": "private organizer test fixture; contains no real flag or organizer secret",
+  "normative_sources": [
+    "INSTRUCTIONS/specifications/PROTOCOL_PRIVATE.md sections 2-12",
+    "INSTRUCTIONS/specifications/TEST_PLAN.md sections 4.1, 4.2, 5, and 8.3",
+    "INSTRUCTIONS/prompts/P02A_PROTOCOL_GOLDEN_VECTORS.md"
+  ],
+  "hex_format": "uppercase octets separated by one ASCII space",
+  "constants": {
+    "sync_hex": "D3 91",
+    "control_hex": "10",
+    "apid_hex": "0357",
+    "body_len_min": 1,
+    "body_len_max": 17,
+    "frame_len_min": 11,
+    "frame_len_max": 27,
+    "crc_name": "CRC-16/CCITT-FALSE",
+    "crc_poly_hex": "1021",
+    "crc_init_hex": "FFFF",
+    "crc_refin": false,
+    "crc_refout": false,
+    "crc_xorout_hex": "0000",
+    "crc_check_123456789_hex": "29B1",
+    "crc_serialization": "big-endian",
+    "crc_coverage": "frame[2:8+BODY_LEN]",
+    "diagnostic_command_hex": "D7",
+    "diagnostic_id_hex": "07",
+    "local_seed_hex": "C0DEC0DE"
+  },
+  "derivation_vectors": [
+    {
+      "id": "DV-01",
+      "source_reference": "PROTOCOL_PRIVATE.md sections 9.2 and 11.2 (GV-D03)",
+      "seed_hex": "00000000",
+      "xor_input_hex": "A5C31F27",
+      "mixed_hex": "E18F93D2",
+      "high_hex": "E18F",
+      "low_hex": "93D2",
+      "sequence_sum_untruncated_hex": "23450",
+      "sequence_hex": "3450",
+      "base_hex": "1EFDB497",
+      "repeated_sequence_hex": "34503450",
+      "response_hex": "2AAD80C7"
+    },
+    {
+      "id": "DV-02",
+      "source_reference": "PROTOCOL_PRIVATE.md sections 9.2 and 11.2 (GV-D02)",
+      "seed_hex": "01234567",
+      "xor_input_hex": "A4E05A40",
+      "mixed_hex": "702D2052",
+      "high_hex": "702D",
+      "low_hex": "2052",
+      "sequence_sum_untruncated_hex": "14F6E",
+      "sequence_hex": "4F6E",
+      "base_hex": "AD9B4117",
+      "repeated_sequence_hex": "4F6E4F6E",
+      "response_hex": "E2F50E79"
+    },
+    {
+      "id": "DV-03",
+      "source_reference": "PROTOCOL_PRIVATE.md sections 9.2, 9.3, and 11.2 (GV-D01)",
+      "seed_hex": "C0DEC0DE",
+      "xor_input_hex": "651DDFF9",
+      "mixed_hex": "8EEFFCB2",
+      "high_hex": "8EEF",
+      "low_hex": "FCB2",
+      "sequence_sum_untruncated_hex": "24A90",
+      "sequence_hex": "4A90",
+      "base_hex": "CC5E1D77",
+      "repeated_sequence_hex": "4A904A90",
+      "response_hex": "86CE57E7"
+    },
+    {
+      "id": "DV-04",
+      "source_reference": "PROTOCOL_PRIVATE.md sections 9.2 and 11.2 (GV-D04)",
+      "seed_hex": "FFFFFFFF",
+      "xor_input_hex": "5A3CE0D8",
+      "mixed_hex": "1E706C2D",
+      "high_hex": "1E70",
+      "low_hex": "6C2D",
+      "sequence_sum_untruncated_hex": "1498C",
+      "sequence_hex": "498C",
+      "base_hex": "5BDE8CF2",
+      "repeated_sequence_hex": "498C498C",
+      "response_hex": "1252C57E"
+    },
+    {
+      "id": "DV-TOKEN-01",
+      "source_reference": "TEST_PLAN.md section 4.3 test seed; derived using PROTOCOL_PRIVATE.md section 9.2",
+      "seed_hex": "72A91C4E",
+      "xor_input_hex": "D76A0369",
+      "mixed_hex": "B501B4EB",
+      "high_hex": "B501",
+      "low_hex": "B4EB",
+      "sequence_sum_untruncated_hex": "228DB",
+      "sequence_hex": "28DB",
+      "base_hex": "F26FD5B0",
+      "repeated_sequence_hex": "28DB28DB",
+      "response_hex": "DAB4FD6B"
+    }
+  ],
+  "frame_vectors": [
+    {
+      "id": "GV-P01",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.1, GV-P01",
+      "category": "ordinary_valid",
+      "description": "PING with sequence 0x1234",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "1234", "body_len": 1, "command_hex": "01", "payload_hex": ""},
+      "serialized_hex": "D3 91 10 03 57 34 12 01 01 92 B8",
+      "integrity": {"coverage_hex": "10 03 57 34 12 01 01", "computed_crc_hex": "92B8", "transmitted_crc_hex": "92B8", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=1234 CMD=01 DATA=PONG"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "command"}]
+      }
+    },
+    {
+      "id": "GV-P02",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.1, GV-P02",
+      "category": "ordinary_valid",
+      "description": "GET_STATUS with sequence 0x0000",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "0000", "body_len": 1, "command_hex": "10", "payload_hex": ""},
+      "serialized_hex": "D3 91 10 03 57 00 00 01 10 5B B3",
+      "integrity": {"coverage_hex": "10 03 57 00 00 01 10", "computed_crc_hex": "5BB3", "transmitted_crc_hex": "5BB3", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=0000 CMD=10 MODE=SAFE"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "command"}]
+      }
+    },
+    {
+      "id": "GV-P03",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.1, GV-P03",
+      "category": "ordinary_valid",
+      "description": "GET_TELEMETRY channel 0 with sequence 0xBEEF",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "BEEF", "body_len": 2, "command_hex": "12", "payload_hex": "00"},
+      "serialized_hex": "D3 91 10 03 57 EF BE 02 12 00 6A D2",
+      "integrity": {"coverage_hex": "10 03 57 EF BE 02 12 00", "computed_crc_hex": "6AD2", "transmitted_crc_hex": "6AD2", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=BEEF CMD=12 DATA=SEED=C0DEC0DE"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "command"}]
+      }
+    },
+    {
+      "id": "GV-P04",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.1, GV-P04",
+      "category": "ordinary_valid",
+      "description": "SET_MODE SAFE with sequence 0x00A5",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "00A5", "body_len": 2, "command_hex": "20", "payload_hex": "00"},
+      "serialized_hex": "D3 91 10 03 57 A5 00 02 20 00 0D 68",
+      "integrity": {"coverage_hex": "10 03 57 A5 00 02 20 00", "computed_crc_hex": "0D68", "transmitted_crc_hex": "0D68", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=00A5 CMD=20 DATA=MODE=SAFE"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "command"}]
+      }
+    },
+    {
+      "id": "GV-D01",
+      "source_reference": "PROTOCOL_PRIVATE.md sections 9.3 and 11.2, GV-D01",
+      "category": "diagnostic_valid",
+      "description": "Diagnostic command for the fixed local seed",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "4A90", "body_len": 6, "command_hex": "D7", "payload_hex": "07 E7 57 CE 86", "diagnostic_id_hex": "07", "response_hex": "86CE57E7", "derivation_seed_hex": "C0DEC0DE"},
+      "serialized_hex": "D3 91 10 03 57 90 4A 06 D7 07 E7 57 CE 86 DA 4D",
+      "integrity": {"coverage_hex": "10 03 57 90 4A 06 D7 07 E7 57 CE 86", "computed_crc_hex": "DA4D", "transmitted_crc_hex": "DA4D", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=4A90 CMD=D7 DATA=DIAGNOSTIC", "LOCAL_PROOF_OK"]}],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "C0DEC0DE", "decision": "accept", "reason": null}]
+      }
+    },
+    {
+      "id": "GV-D02",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.2, GV-D02",
+      "category": "diagnostic_valid",
+      "description": "Diagnostic command for seed 0x01234567",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "4F6E", "body_len": 6, "command_hex": "D7", "payload_hex": "07 79 0E F5 E2", "diagnostic_id_hex": "07", "response_hex": "E2F50E79", "derivation_seed_hex": "01234567"},
+      "serialized_hex": "D3 91 10 03 57 6E 4F 06 D7 07 79 0E F5 E2 A4 3A",
+      "integrity": {"coverage_hex": "10 03 57 6E 4F 06 D7 07 79 0E F5 E2", "computed_crc_hex": "A43A", "transmitted_crc_hex": "A43A", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [
+          {"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "SESSION", "uart_lines": ["LTCP/1 REJECT CODE=SESSION"]},
+          {"context": "matching_seed_harness", "seed_hex": "01234567", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=4F6E CMD=D7 DATA=DIAGNOSTIC", "LOCAL_PROOF_OK"]}
+        ],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "01234567", "decision": "accept", "reason": null}]
+      }
+    },
+    {
+      "id": "GV-D03",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.2, GV-D03",
+      "category": "diagnostic_valid",
+      "description": "Diagnostic edge-case command for seed zero",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "3450", "body_len": 6, "command_hex": "D7", "payload_hex": "07 C7 80 AD 2A", "diagnostic_id_hex": "07", "response_hex": "2AAD80C7", "derivation_seed_hex": "00000000"},
+      "serialized_hex": "D3 91 10 03 57 50 34 06 D7 07 C7 80 AD 2A E9 6E",
+      "integrity": {"coverage_hex": "10 03 57 50 34 06 D7 07 C7 80 AD 2A", "computed_crc_hex": "E96E", "transmitted_crc_hex": "E96E", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [
+          {"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "SESSION", "uart_lines": ["LTCP/1 REJECT CODE=SESSION"]},
+          {"context": "matching_seed_harness", "seed_hex": "00000000", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=3450 CMD=D7 DATA=DIAGNOSTIC", "LOCAL_PROOF_OK"]}
+        ],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "00000000", "decision": "accept", "reason": null}]
+      }
+    },
+    {
+      "id": "GV-D04",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.2, GV-D04",
+      "category": "diagnostic_valid",
+      "description": "Diagnostic edge-case command for maximum u32 seed",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "498C", "body_len": 6, "command_hex": "D7", "payload_hex": "07 7E C5 52 12", "diagnostic_id_hex": "07", "response_hex": "1252C57E", "derivation_seed_hex": "FFFFFFFF"},
+      "serialized_hex": "D3 91 10 03 57 8C 49 06 D7 07 7E C5 52 12 49 DC",
+      "integrity": {"coverage_hex": "10 03 57 8C 49 06 D7 07 7E C5 52 12", "computed_crc_hex": "49DC", "transmitted_crc_hex": "49DC", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [
+          {"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "SESSION", "uart_lines": ["LTCP/1 REJECT CODE=SESSION"]},
+          {"context": "matching_seed_harness", "seed_hex": "FFFFFFFF", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=498C CMD=D7 DATA=DIAGNOSTIC", "LOCAL_PROOF_OK"]}
+        ],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "FFFFFFFF", "decision": "accept", "reason": null}]
+      }
+    },
+    {
+      "id": "GV-N01",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N01",
+      "category": "invalid_crc",
+      "description": "Local diagnostic with the transmitted CRC low bit flipped",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "4A90", "body_len": 6, "command_hex": "D7", "payload_hex": "07 E7 57 CE 86", "diagnostic_id_hex": "07", "response_hex": "86CE57E7", "derivation_seed_hex": "C0DEC0DE"},
+      "serialized_hex": "D3 91 10 03 57 90 4A 06 D7 07 E7 57 CE 86 DA 4C",
+      "integrity": {"coverage_hex": "10 03 57 90 4A 06 D7 07 E7 57 CE 86", "computed_crc_hex": "DA4D", "transmitted_crc_hex": "DA4C", "status": "deliberately_incorrect"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "CRC", "uart_lines": ["LTCP/1 REJECT CODE=CRC"]}],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "C0DEC0DE", "decision": "reject", "reason": "crc"}]
+      }
+    },
+    {
+      "id": "GV-N02",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N02",
+      "category": "invalid_diagnostic_dynamic_parameter",
+      "description": "Local diagnostic sequence changed to 0x4A91 with CRC recomputed",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "4A91", "body_len": 6, "command_hex": "D7", "payload_hex": "07 E7 57 CE 86", "diagnostic_id_hex": "07", "response_hex": "86CE57E7", "derivation_seed_hex": "C0DEC0DE"},
+      "serialized_hex": "D3 91 10 03 57 91 4A 06 D7 07 E7 57 CE 86 31 6E",
+      "integrity": {"coverage_hex": "10 03 57 91 4A 06 D7 07 E7 57 CE 86", "computed_crc_hex": "316E", "transmitted_crc_hex": "316E", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "SESSION", "uart_lines": ["LTCP/1 REJECT CODE=SESSION"]}],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "C0DEC0DE", "decision": "reject", "reason": "session"}]
+      }
+    },
+    {
+      "id": "GV-N03",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N03",
+      "category": "invalid_diagnostic_dynamic_parameter",
+      "description": "Local response low bit flipped with CRC recomputed",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "4A90", "body_len": 6, "command_hex": "D7", "payload_hex": "07 E6 57 CE 86", "diagnostic_id_hex": "07", "response_hex": "86CE57E6", "derivation_seed_hex": "C0DEC0DE"},
+      "serialized_hex": "D3 91 10 03 57 90 4A 06 D7 07 E6 57 CE 86 AC F9",
+      "integrity": {"coverage_hex": "10 03 57 90 4A 06 D7 07 E6 57 CE 86", "computed_crc_hex": "ACF9", "transmitted_crc_hex": "ACF9", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "SESSION", "uart_lines": ["LTCP/1 REJECT CODE=SESSION"]}],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "C0DEC0DE", "decision": "reject", "reason": "session"}]
+      }
+    },
+    {
+      "id": "GV-N04",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N04",
+      "category": "invalid_apid",
+      "description": "PING with APID 0x0356 and CRC recomputed",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0356", "sequence_hex": "1234", "body_len": 1, "command_hex": "01", "payload_hex": ""},
+      "serialized_hex": "D3 91 10 03 56 34 12 01 01 38 E9",
+      "integrity": {"coverage_hex": "10 03 56 34 12 01 01", "computed_crc_hex": "38E9", "transmitted_crc_hex": "38E9", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "APID", "uart_lines": ["LTCP/1 REJECT CODE=APID"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "apid"}]
+      }
+    },
+    {
+      "id": "GV-N05",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N05",
+      "category": "unknown_command",
+      "description": "Unknown command 0x42 with correct CRC",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "4242", "body_len": 1, "command_hex": "42", "payload_hex": ""},
+      "serialized_hex": "D3 91 10 03 57 42 42 01 42 D1 3D",
+      "integrity": {"coverage_hex": "10 03 57 42 42 01 42", "computed_crc_hex": "D13D", "transmitted_crc_hex": "D13D", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "COMMAND", "uart_lines": ["LTCP/1 REJECT CODE=COMMAND"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "command"}]
+      }
+    },
+    {
+      "id": "GV-N06",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N06",
+      "category": "invalid_length",
+      "description": "Illegal BODY_LEN zero; A2 24 are nominal trailing checksum bytes and become scan noise",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "1234", "body_len": 0, "command_hex": null, "payload_hex": null},
+      "serialized_hex": "D3 91 10 03 57 34 12 00 A2 24",
+      "integrity": {"coverage_hex": "10 03 57 34 12 00", "computed_crc_hex": "A224", "transmitted_crc_hex": "A224", "status": "not_checked_due_to_immediate_length_rejection"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "LENGTH", "uart_lines": ["LTCP/1 REJECT CODE=LENGTH"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "length"}]
+      }
+    },
+    {
+      "id": "GV-N07",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N07",
+      "category": "invalid_control",
+      "description": "CONTROL 0x20 with correct CRC",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "20", "apid_hex": "0357", "sequence_hex": "1234", "body_len": 1, "command_hex": "01", "payload_hex": ""},
+      "serialized_hex": "D3 91 20 03 57 34 12 01 01 CB 35",
+      "integrity": {"coverage_hex": "20 03 57 34 12 01 01", "computed_crc_hex": "CB35", "transmitted_crc_hex": "CB35", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "VERSION", "uart_lines": ["LTCP/1 REJECT CODE=VERSION"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "version"}]
+      }
+    },
+    {
+      "id": "GV-N08",
+      "source_reference": "PROTOCOL_PRIVATE.md section 11.3, GV-N08",
+      "category": "invalid_state_for_firmware",
+      "description": "Valid local diagnostic bytes presented while firmware mode is STANDBY",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "4A90", "body_len": 6, "command_hex": "D7", "payload_hex": "07 E7 57 CE 86", "diagnostic_id_hex": "07", "response_hex": "86CE57E7", "derivation_seed_hex": "C0DEC0DE"},
+      "serialized_hex": "D3 91 10 03 57 90 4A 06 D7 07 E7 57 CE 86 DA 4D",
+      "integrity": {"coverage_hex": "10 03 57 90 4A 06 D7 07 E7 57 CE 86", "computed_crc_hex": "DA4D", "transmitted_crc_hex": "DA4D", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [{"context": "after_successful_set_mode_standby", "seed_hex": "C0DEC0DE", "mode": "STANDBY", "objective": false, "decision": "reject", "error_code": "STATE", "uart_lines": ["LTCP/1 REJECT CODE=STATE"]}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "C0DEC0DE", "decision": "accept", "reason": null}]
+      }
+    },
+    {
+      "id": "P02A-SYNC-01",
+      "source_reference": "P02A prompt invalid-sync requirement; PROTOCOL_PRIVATE.md sections 2, 3, and 12",
+      "category": "invalid_sync",
+      "description": "A checksum-correct PING body preceded by invalid sync D2 91",
+      "semantic_fields": {"sync_hex": "D2 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "1234", "body_len": 1, "command_hex": "01", "payload_hex": ""},
+      "serialized_hex": "D2 91 10 03 57 34 12 01 01 92 B8",
+      "integrity": {"coverage_hex": "10 03 57 34 12 01 01", "computed_crc_hex": "92B8", "transmitted_crc_hex": "92B8", "status": "correct_but_no_firmware_candidate"},
+      "expected_outcomes": {
+        "firmware": [{"context": "clean_local_reset_stream_input", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "no_candidate", "error_code": null, "uart_lines": []}],
+        "verifier": [{"context": "fresh_safe_unlatched", "authenticated_seed_hex": "00000000", "decision": "reject", "reason": "sync"}]
+      }
+    },
+    {
+      "id": "P02A-SESSION-01",
+      "source_reference": "TEST_PLAN.md section 4.3 seed combined with PROTOCOL_PRIVATE.md sections 3-5, 8, 9, and 12",
+      "category": "diagnostic_valid_token_oracle_seed",
+      "description": "Diagnostic command for the deterministic signed-token oracle seed 0x72A91C4E",
+      "semantic_fields": {"sync_hex": "D3 91", "control_hex": "10", "apid_hex": "0357", "sequence_hex": "28DB", "body_len": 6, "command_hex": "D7", "payload_hex": "07 6B FD B4 DA", "diagnostic_id_hex": "07", "response_hex": "DAB4FD6B", "derivation_seed_hex": "72A91C4E"},
+      "serialized_hex": "D3 91 10 03 57 DB 28 06 D7 07 6B FD B4 DA 17 8D",
+      "integrity": {"coverage_hex": "10 03 57 DB 28 06 D7 07 6B FD B4 DA", "computed_crc_hex": "178D", "transmitted_crc_hex": "178D", "status": "correct"},
+      "expected_outcomes": {
+        "firmware": [
+          {"context": "clean_local_reset", "seed_hex": "C0DEC0DE", "mode": "SAFE", "objective": false, "decision": "reject", "error_code": "SESSION", "uart_lines": ["LTCP/1 REJECT CODE=SESSION"]},
+          {"context": "matching_seed_harness", "seed_hex": "72A91C4E", "mode": "SAFE", "objective": false, "decision": "accept", "error_code": null, "uart_lines": ["LTCP/1 OK SEQ=28DB CMD=D7 DATA=DIAGNOSTIC", "LOCAL_PROOF_OK"]}
+        ],
+        "verifier": [{"context": "matching_authenticated_seed", "authenticated_seed_hex": "72A91C4E", "decision": "accept", "reason": null}]
+      }
+    }
+  ]
+}

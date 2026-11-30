@@ -1,0 +1,50 @@
+challenges:
+  - overrideId: cascading-sabotage-sheets
+    category: rev
+    name: '[Medium] Cascading Sabotage Sheets'
+    author: pegielm
+    description: |
+      Someone crossed the wrong wires in Electrical. The technician checked
+      every line of JavaScript and found nothing suspicious. Please use recently new Chromium-based browser to access panel.
+    tags:
+      - map:ele-wiring
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: cascading-sabotage-sheets   # never change after launch
+      timeoutMilliseconds: 1800000                        # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-cascading-sabotage-sheets:latest
+            networks:
+              - internal
+            expose:
+              - '8080'
+            # server.py builds the instance's page in a temporary directory at boot
+            tmpfs:
+              /tmp: 'rw,size=32m,mode=1777'
+            mem_limit: 192m
+            cpus: 0.5
+            pids_limit: 32
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: wiring
+          containerName: app
+          containerPort: 8080
+          title: Open Electrical panel
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-cascading-sabotage-sheets
+      tag: latest
+      registryName: instancer

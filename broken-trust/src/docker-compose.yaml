@@ -1,0 +1,35 @@
+services:
+  aero02:
+    build: .
+    environment:
+      BRIDGE_HOST: 0.0.0.0
+      BRIDGE_PORT: 7332
+      FLAG_FILE: /run/secrets/flag
+      FIRMWARE: /app/firmware/chall
+      MAX_SESSIONS: ${MAX_SESSIONS:-16}
+      IDLE_TIMEOUT: ${IDLE_TIMEOUT:-180}
+      HARD_TIMEOUT: ${HARD_TIMEOUT:-900}
+    ports:
+      - "${BIND_HOST:-0.0.0.0}:${BRIDGE_PORT:-7332}:7332"
+    volumes:
+      - type: bind
+        source: ${FLAG_FILE:-./flag.txt}
+        target: /run/secrets/flag
+        read_only: true
+        bind:
+          create_host_path: false
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 1024
+    mem_limit: 2g
+    cpus: 2.0
+    ulimits:
+      nofile:
+        soft: 4096
+        hard: 4096
+    init: true
+    restart: unless-stopped

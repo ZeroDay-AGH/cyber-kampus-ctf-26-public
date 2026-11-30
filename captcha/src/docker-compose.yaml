@@ -1,0 +1,14 @@
+services:
+  chall:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      NUM_QUESTIONS: "7"
+      TIME_LIMIT: "3"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp      # gunicorn worker heartbeat files
+    mem_limit: 512m
+    pids_limit: 128

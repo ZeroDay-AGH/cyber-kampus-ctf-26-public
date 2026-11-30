@@ -1,0 +1,49 @@
+challenges:
+  - overrideId: emergency-link
+    category: web
+    name: '[Easy] Emergency Link'
+    author: pegielm
+    description: |
+      Be careful what links you click online.
+    tags:
+      - map:caf-emergency
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: emergency-link   # never change after launch
+      timeoutMilliseconds: 900000                 # 15 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-emergency-link:latest
+            networks:
+              - internal
+            expose:
+              - '8000'
+            # app.py rebuilds its SQLite database at DB_PATH=/tmp/app.db on start
+            tmpfs:
+              /tmp: 'rw,size=16m'
+            mem_limit: 128m
+            cpus: 0.25
+            pids_limit: 64
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: amogus
+          containerName: app
+          containerPort: 8000
+          title: Open instance
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-emergency-link
+      tag: latest
+      registryName: instancer

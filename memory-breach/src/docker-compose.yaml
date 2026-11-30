@@ -1,0 +1,55 @@
+# AERO-03 — bridge organizatora (Docker Compose).
+#
+# Limity aplikacyjne (env — szczegoly: src/bridge/app/config.py):
+#   MAX_CONNECTIONS        32   globalny limit polaczen TCP
+#   MAX_CONNS_PER_IP        4   limit polaczen na IP (NAT: dostosowac!)
+#   MAX_QEMUS              16   globalny limit instancji QEMU (start/stop)
+#   MAX_QEMUS_PER_IP        4   limit instancji na IP
+#   QEMU_START_RATE         2   starty/s globalnie (token bucket)
+#   QEMU_START_BURST       4    globalny burst
+#   QEMU_START_RATE_PER_IP  1   starty/s na IP
+#   QEMU_START_BURST_PER_IP 2    per-IP burst
+#   FIRST_LINE_TIMEOUT     20   absolutny czas na 1. linie (slowloris)
+#   IDLE_TIMEOUT          180   bezczynnosc miedzy liniami
+#   HARD_TIMEOUT          900   bezwzgledny czas zycia sesji (laczy start+IO)
+#   DRAIN_TIMEOUT          10   czas na wyslanie/wyslanie-w-SOCKECIE danych
+#
+# Zakres ochrony: aplikacyjne ograniczenie masowego otwierania polaczen
+# i wymuszania startow emulatora. To NIE jest odpornosc na wolumetryczny
+# DDoS sieciowy (ta lezy po stronie infrastruktury organizatora).
+services:
+  bridge:
+    build:
+      context: .
+    ports:
+      - "7333:7333"
+    volumes:
+      - ./flag.txt:/run/secrets/flag:ro
+    environment:
+      FLAG_FILE: /run/secrets/flag
+      # limity: wartosci domyslne; env hosta/organizatora moze nadpisac
+      # (docker compose nie nadpisuje przez env procesu, gdy tu wpiszemy
+      #  stala — dlatego ${VAR:-default})
+      MAX_CONNECTIONS: "${MAX_CONNECTIONS:-32}"
+      MAX_CONNS_PER_IP: "${MAX_CONNS_PER_IP:-4}"
+      MAX_QEMUS: "${MAX_QEMUS:-16}"
+      MAX_QEMUS_PER_IP: "${MAX_QEMUS_PER_IP:-4}"
+      QEMU_START_RATE: "${QEMU_START_RATE:-2}"
+      QEMU_START_BURST: "${QEMU_START_BURST:-4}"
+      QEMU_START_RATE_PER_IP: "${QEMU_START_RATE_PER_IP:-1}"
+      QEMU_START_BURST_PER_IP: "${QEMU_START_BURST_PER_IP:-2}"
+      FIRST_LINE_TIMEOUT: "${FIRST_LINE_TIMEOUT:-20}"
+      IDLE_TIMEOUT: "${IDLE_TIMEOUT:-180}"
+      HARD_TIMEOUT: "${HARD_TIMEOUT:-900}"
+      DRAIN_TIMEOUT: "${DRAIN_TIMEOUT:-10}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 2g
+    cpus: 4
+    restart: unless-stopped

@@ -1,0 +1,107 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# Copy this folder's kona.yaml + src/ + challenge/ to
+#   challenges/honeywell/sie-1100/  in the infra repo and run:
+#   ./sync.sh --only honeywell/sie-1100
+# FIRST run `python3 package.py` here (needs Docker): it builds the player
+# download release/sie-1100.zip (git-ignored, ~100 MiB), which is attached
+# as-is via attachments.preCompressed -- so also copy release/sie-1100.zip.
+# kona fails the sync if that file is missing.
+#
+# instanced-web + a second TCP endpoint. Each instance boots the SIE-1100
+# appliance (a full aarch64 Linux guest) under qemu-system-aarch64, with its
+# technician web UI on :8080 and a second port for the exploit's interactive
+# shell.
+#
+# HOSTED-PLAY ADAPTATION: the original challenge had the appliance dial the
+# participant back for the stage-1 shell and the stage-2 bridge. A hosted
+# instance has no route back to the player, so the exploit is driven the
+# other way round: the stage-1 command injection starts a BIND shell on the
+# guest (forwarded out as :4444), the player connects IN to it, and stage 2
+# is delivered to the daemon's control socket locally from that shell. The
+# root ROP finale copies the root flag to a world-readable path the shell
+# reads. See writeup/README.md ("Hosted play").
+#
+# There is exactly one flag (src/flag.txt), readable only by root in the
+# guest; there is no intermediate flag for the stage-1 shell. It is baked
+# static and packed into the sealed activation partition at boot; the
+# platform never injects the flag via env.
+
+challenges:
+  - overrideId: sie-1100
+    category: honeywell
+    name: SIE-1100
+    tags:
+      - map:le-align
+    author: Honeywell
+    description: |
+      The **SIE-1100** is a single-port serial-to-Ethernet converter, sold as
+      a sealed unit with a web technician interface. You have one on the
+      network. Its web console logs in with the factory card
+      `technician` / `sie-1100`.
+
+      More than one account on the unit is worth reaching. The scored flag is
+      root-only: find the way in through the technician console, work out what
+      the management account can and cannot do, and escalate from there.
+
+      Two endpoints are shown on the instance panel: the **technician console**
+      (HTTPS, open it in a browser) and an **interactive shell** port
+      (TLS TCP) that the intended path uses once the first stage lands. For the
+      TLS TCP port use `ncat --ssl <host> <port>` / a local TLS tunnel.
+
+      The download is the appliance disk image for offline analysis (raw,
+      unencrypted; it carries placeholder flags, not the live ones).
+    attachments:
+      # Built by package.py from challenge/: Honeywell's `make dist` layout
+      # (sie-1100/README.md, SHA256SUMS, appliance/appliance.img), deflate-
+      # compressed. kona's own packing stores files uncompressed, which would
+      # turn the ~640 MiB disk image into a ~640 MiB download.
+      preCompressed:
+        - release/sie-1100.zip
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: sie-1100           # never change after launch
+      timeoutMilliseconds: 1800000               # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-sie-1100:latest
+            networks:
+              - internal
+            expose:
+              - '8080'
+              - '4444'
+            # Full-system aarch64 emulation (TCG): the guest boots a 512 MiB
+            # appliance plus a small serial-peer guest, and QEMU writes the
+            # data partition back into the disk image, so the root fs is not
+            # read-only here.
+            read_only: false
+            mem_limit: 1536m
+            cpus: 2.0
+            pids_limit: 512
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: sie-1100
+          containerName: app
+          containerPort: 8080
+          title: Open the technician console
+        - kind: tcp-ssl
+          hostPrefix: sie-1100-shell
+          containerName: app
+          containerPort: 4444
+          title: Interactive shell (used by the exploit)
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-sie-1100
+      tag: latest
+      registryName: instancer

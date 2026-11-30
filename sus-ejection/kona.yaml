@@ -1,0 +1,20 @@
+challenges:
+  - overrideId: sus-ejection
+    category: forensics
+    name: '[Baby] Suspicious ejection'
+    tags:
+      - map:caf-wiring
+    author: Linas
+    description: |
+      We have finally ejected an impostor... but his skin looked kinda sus
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 100
+      minimumValue: 50
+

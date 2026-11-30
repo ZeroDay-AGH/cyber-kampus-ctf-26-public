@@ -1,0 +1,5 @@
+# Skeld storage bay -- read-only cargo manifest service
+FROM docker.io/library/alpine:3.24.4
+RUN apk add --no-cache busybox-extras
+EXPOSE 8080
+CMD ["httpd", "-f", "-p", "8080", "-h", "/cargo"]

@@ -1,0 +1,1 @@
+zeroday{all_that_infra_for_some_easy_chall}

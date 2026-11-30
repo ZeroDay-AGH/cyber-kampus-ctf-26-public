@@ -1,0 +1,3 @@
+dev notes (dev3)
+- remember to rotate the mirror creds before the demo
+- decoy check: zeroday{n1c3_try_but_n0t_th1s_0n3}  <- wrong, ignore, left from a test

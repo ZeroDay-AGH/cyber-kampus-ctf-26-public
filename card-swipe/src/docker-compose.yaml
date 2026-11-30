@@ -1,0 +1,9 @@
+services:
+  card-swipe:
+    build: .
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp

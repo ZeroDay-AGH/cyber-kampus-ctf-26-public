@@ -1,0 +1,54 @@
+challenges:
+  - overrideId: short-circuit
+    category: pwn
+    name: '[Baby] Short Circuit'
+    author: neve
+    description: |
+      The wires in this panel are a total mess. Maybe you can connect them somewhere more interesting.
+
+      ---
+
+      Connect with `ncat --ssl <host> 443`, or in pwntools using `remote("<host>", 443, ssl=True)`.
+    tags:
+      - map:sto-wiring
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 100
+      minimumValue: 50
+    instancerConfig:
+      challengeIntegrationId: short-circuit
+      timeoutMilliseconds: 900000
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-short-circuit:latest
+            networks:
+              - internal
+            expose:
+              - '1337'
+            mem_limit: 64m
+            cpus: 0.25
+            pids_limit: 128
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: short-circuit
+          containerName: app
+          containerPort: 1337
+          title: Connect
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-short-circuit
+      tag: latest
+      registryName: instancer

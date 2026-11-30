@@ -1,0 +1,12 @@
+{
+  "runtimes": {
+    "runsc": { "path": "/usr/local/bin/runsc" }
+  },
+  "default-runtime": "runsc",
+  "storage-driver": "overlay2",
+  "storage-opts": ["overlay2.size=@JOB_DISK@"],
+  "icc": false,
+  "userland-proxy": false,
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "1m", "max-file": "1" }
+}

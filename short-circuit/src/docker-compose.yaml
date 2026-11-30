@@ -1,0 +1,10 @@
+services:
+  short-circuit:
+    build: .
+    ports:
+      - "1337:1337"
+    read_only: true
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 128
+    restart: unless-stopped

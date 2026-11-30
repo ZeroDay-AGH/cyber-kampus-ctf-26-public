@@ -1,0 +1,183 @@
+#!/bin/busybox sh
+#
+# Appliance startup. Runs as PID 1's sysinit: mounts the filesystems,
+# starts the product services under their own accounts, and lets init
+# respawn the console getty.
+#
+# Note: no redirections to /dev/null before devtmpfs is mounted -- on
+# the read-only rootfs the static device nodes cannot be opened for
+# writing, and a failed redirection skips the command entirely.
+#
+
+PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export PATH
+
+/bin/busybox mount -t devtmpfs devtmpfs /dev
+/bin/busybox mkdir -p /dev/pts
+/bin/busybox mount -t devpts devpts /dev/pts
+
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+
+/bin/busybox mkdir -p /tmp /run /var/log
+/bin/busybox mount -t tmpfs tmpfs /tmp
+/bin/busybox mount -t tmpfs tmpfs /run
+/bin/busybox mount -t tmpfs tmpfs /var/log
+/bin/busybox chmod 1777 /tmp
+
+# Writable state lives on the data partition and survives a reboot.
+/bin/busybox mkdir -p /data
+if [ -b /dev/vda3 ]; then
+    /bin/busybox mount -t ext4 /dev/vda3 /data
+fi
+/bin/busybox mkdir -p /data/seriald
+/bin/busybox chown 0:1002 /data/seriald
+/bin/busybox chmod 0770 /data/seriald
+
+# Deployment flags. Installed units carry a sealed activation partition
+# with the site-specific flags; the factory image's placeholders stay in
+# place when the partition is absent. The flags are installed under
+# their accounts with the vendor's usual 0400 policy.
+#
+# The activation partition is mounted on the factory /mnt directory: the
+# root filesystem is read-only at this point, so no mountpoint can be
+# created, and installing the flags needs a brief read-write remount.
+if [ -b /dev/vdb ]; then
+    if /bin/busybox mount -o ro /dev/vdb /mnt 2>/dev/null; then
+        # No fstab on the unit, so the remount names the root device
+        # explicitly: single-argument mount would have nothing to look up.
+        /bin/busybox mount -o remount,rw /dev/vda2 /
+        if [ -f /mnt/root.txt ]; then
+            /bin/busybox install -o 0 -g 0 -m 0400 \
+                /mnt/root.txt /root/flag.txt
+        fi
+        # The address the lab host is reachable on. The unit dials it for
+        # its outgoing connections, which in the lab are the support
+        # link controller and the technician's own diagnostics tooling.
+        if [ -f /mnt/host_addr.txt ]; then
+            /bin/busybox install -o 0 -g 0 -m 0444 \
+                /mnt/host_addr.txt /run/lab_host_addr
+        fi
+        /bin/busybox mount -o remount,ro /dev/vda2 /
+        /bin/busybox umount /mnt
+        echo "[rcS] deployment flags installed"
+    fi
+fi
+
+# The address the lab host is reachable on. QEMU's user-mode network
+# gives the unit 10.0.2.2 as "the host", which is right when the
+# appliance runs directly on the lab machine. When it runs in a
+# container that is not right - 10.0.2.2 is then the container - so the
+# deployment publishes the host's address in the activation partition
+# instead, and that is installed above.
+#
+# The file always exists, so anything on the unit that needs to dial
+# lab can read it without having to know how the lab is wired.
+#
+# It lives on /run, which is a tmpfs. The root filesystem is mounted
+# read-only, so a file placed in /etc cannot be created there, and the
+# failed write would abort the rest of this script.
+if [ ! -f /run/lab_host_addr ]; then
+    /bin/busybox echo "10.0.2.2" > /run/lab_host_addr
+    /bin/busybox chmod 0444 /run/lab_host_addr
+fi
+
+/bin/busybox hostname -F /etc/hostname
+
+# Log files with fixed ownership so the unprivileged services can append.
+# They are created before the services start, so the early boot messages
+# are in them too.
+/bin/busybox install -o 0 -g 0 -m 0644 /dev/null /var/log/seriald.log
+/bin/busybox install -o 1000 -g 1002 -m 0664 /dev/null /var/log/management.log
+/bin/busybox install -o 1001 -g 1001 -m 0664 /dev/null /var/log/gateway.log
+
+# The management interface. The appliance gets its address over DHCP
+# from the network the unit is installed in; on the lab setup that is
+# QEMU's user-mode network, which serves 10.0.2.15 and forwards to the
+# host on 10.0.2.2.
+#
+# The interface is brought up first: udhcpc cannot send on a link that
+# is still down, and when that happens it loops on "Network is down"
+# without ever honouring its retry count. A boot that hangs here never
+# reaches the services, so the fallback address would never be applied
+# either.
+#
+# udhcpc is bounded (-t 5 retries, -T 2 second timeout) so a network
+# that does not answer cannot hold up the boot. If no lease arrives the
+# unit falls back to the address the network hands out by convention.
+MGMT_IF=eth0
+if [ -e "/sys/class/net/$MGMT_IF" ]; then
+    /sbin/ifconfig "$MGMT_IF" up 2>/dev/null || true
+    # The timeout is a backstop: udhcpc's own retry count does not
+    # cover every failure mode, and a boot that waits forever here
+    # never starts the services.
+    /sbin/udhcpc -i "$MGMT_IF" -q -n -t 5 -T 2 \
+        -s /usr/share/udhcpc/default.script >>/var/log/management.log 2>&1 &
+    dhcp_pid=$!
+    (
+        sleep 20
+        kill "$dhcp_pid" 2>/dev/null || true
+    ) &
+    wait "$dhcp_pid" 2>/dev/null || true
+    if ! /sbin/ip -4 addr show dev "$MGMT_IF" 2>/dev/null | grep -q 'inet '; then
+        /sbin/ifconfig "$MGMT_IF" 10.0.2.15 netmask 255.255.255.0 up
+        /sbin/ip route add default via 10.0.2.2 dev "$MGMT_IF" 2>/dev/null || true
+    fi
+fi
+
+# The vendor BSP runs with a deterministic address layout: field
+# diagnostics and the vendor's own support tooling expect the same
+# process layout on every boot.
+/bin/busybox echo 0 > /proc/sys/kernel/randomize_va_space
+
+# Runtime directories for the service sockets. The serial daemon's
+# control socket is reachable by root and the management account only;
+# the management socket additionally by the web account, through the
+# shared appliance group.
+/bin/busybox mkdir -p /run/seriald /run/appliance
+/bin/busybox chown 0:1000 /run/seriald
+/bin/busybox chmod 0750 /run/seriald
+/bin/busybox chown 0:1002 /run/appliance
+/bin/busybox chmod 0770 /run/appliance
+
+# Product services.
+#   seriald   root: owns the serial port, termios, control socket
+#   management  mgmt: configuration, diagnostics, link reporting
+#   gateway     www:  technician web interface
+#
+# The initramfs BusyBox has no setpriv/su able to drop to another
+# account, so the appliance ships its own helper: setuidgid UID:GID[,GID...]
+# drops the real and effective ids and the supplementary group list,
+# then execs the command. The "appliance" group (1002) is the shared
+# group that gates the management socket.
+#
+# Each service writes to its own log file, which is what the support
+# bundle collects.
+#
+# The services are background jobs of this script, so when the script
+# exits the shell sends them SIGHUP. Each service ignores it - a daemon
+# must outlive whatever started it. BusyBox here has no setsid applet,
+# so the services detach themselves instead.
+#
+# The serial daemon is supervised: if it dies, the unit is a converter
+# with no serial port, so it is brought back up. The restart is logged.
+supervise_seriald() {
+    while true; do
+        /usr/sbin/seriald >>/var/log/seriald.log 2>&1
+        rc=$?
+        /bin/busybox sleep 2
+        echo "[rcS] serial daemon exited (rc=$rc), restarting" \
+            >>/var/log/seriald.log
+    done
+}
+supervise_seriald &
+
+PYTHONDONTWRITEBYTECODE=1 /usr/sbin/setuidgid 1000:1000,1002 \
+    /usr/bin/python3 /opt/appliance/management.py \
+    >>/var/log/management.log 2>&1 &
+
+PYTHONDONTWRITEBYTECODE=1 /usr/sbin/setuidgid 1001:1001,1002 \
+    /usr/bin/python3 /opt/appliance/gateway.py \
+    >>/var/log/gateway.log 2>&1 &
+
+echo "SIE-1100 appliance ready."

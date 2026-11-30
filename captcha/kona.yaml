@@ -1,0 +1,48 @@
+challenges:
+  - overrideId: captcha
+    category: misc
+    name: '[Medium] Captcha'
+    tags:
+      - map:ue-fuel
+    author: joki
+    description: |
+      Stop right there, crewmate. Can you verify that you are not the impostor?
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: captcha
+      timeoutMilliseconds: 900000
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-captcha:latest
+            networks:
+              - internal
+            expose:
+              - '5000'
+            tmpfs:
+              /tmp: rw,size=16m             # gunicorn worker heartbeat file
+            mem_limit: 128m
+            cpus: 0.25
+            pids_limit: 84                  # 1 worker x 64 threads + 20
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: captcha
+          containerName: app
+          containerPort: 5000
+          title: Open instance
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-captcha
+      tag: latest
+      registryName: instancer

@@ -1,0 +1,1 @@
+We've received a strange signal, looks like it came from the general direction of the solar system. Think you can decode it, crewmate?

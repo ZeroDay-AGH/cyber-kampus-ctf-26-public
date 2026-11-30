@@ -1,0 +1,48 @@
+# act_runner config for SkeldHub (template: @VARS@ are filled from .env at container start).
+# Security does not depend on this file: jobguard enforces gVisor, limits, network
+# and image on every container, whatever the runner or the workflow asks for.
+log:
+  level: info
+
+runner:
+  file: /data/.runner
+  # Max jobs at the same time (each job: max 256 MB RAM / 0.5 CPU, enforced by jobguard).
+  capacity: @RUNNER_CAPACITY@
+  envs: {}
+  env_file: ""
+  timeout: @JOB_TIMEOUT@
+  shutdown_timeout: 10s
+  insecure: false
+  fetch_timeout: 5s
+  fetch_interval: 2s
+  fetch_interval_max: 5s
+  labels:
+    - "skeld:docker://skeld-job:1"
+
+cache:
+  # The cache server is shared by every job on this runner, so players could
+  # poison each other's caches. Off.
+  enabled: false
+
+container:
+  # Job network: internal, no ICC, isolated gateway (see docker-compose.yaml).
+  network: skeld-jobs
+  privileged: false
+  options: ""
+  workdir_parent: workspace
+  valid_volumes: []
+  # Talk to jobguard, never to the real Docker socket. A tcp:// host also means
+  # act_runner won't mount any Docker socket into job containers.
+  docker_host: tcp://jobguard:2375
+  # Images are built locally and must never be pulled from a registry.
+  force_pull: false
+  force_rebuild: false
+  require_docker: true
+  docker_timeout: 30s
+  bind_workdir: false
+
+host:
+  workdir_parent: ""
+
+metrics:
+  enabled: false

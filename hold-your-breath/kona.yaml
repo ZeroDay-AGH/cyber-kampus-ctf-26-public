@@ -1,0 +1,54 @@
+challenges:
+  - overrideId: hold-your-breath
+    category: pwn
+    name: '[Medium] Hold Your Breath'
+    author: neve
+    description: |
+      The O2 filters are clogged with leaves again. Someone has to clean them out before the crew runs out of air.
+
+      ---
+
+      Connect with `ncat --ssl <host> 443`, or in pwntools using `remote("<host>", 443, ssl=True)`.
+    tags:
+      - map:o2-filter
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: hold-your-breath
+      timeoutMilliseconds: 900000
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-hold-your-breath:latest
+            networks:
+              - internal
+            expose:
+              - '1337'
+            mem_limit: 64m
+            cpus: 0.25
+            pids_limit: 128
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: hold-your-breath
+          containerName: app
+          containerPort: 1337
+          title: Connect
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-hold-your-breath
+      tag: latest
+      registryName: instancer

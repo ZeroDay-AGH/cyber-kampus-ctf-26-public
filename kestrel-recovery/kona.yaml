@@ -1,0 +1,99 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# Copy this folder's kona.yaml + src/ + challenge/ to
+#   challenges/honeywell/kestrel-recovery/  in the infra repo and run:
+#   ./sync.sh --only honeywell/kestrel-recovery
+#
+# instanced-tcp: each instance boots the Kestrel-3 recovery NOR under QEMU
+# (qemu-system-arm, mps2-an385) and exposes its UART over TLS. The recovery
+# bootloader verifies flight images against an embedded organizer Ed25519
+# public key; the solve gets a payload accepted in the flight slot and the
+# executed payload reads the isolated flight-data recorder, which the
+# entrypoint packs from the static flag at boot.
+#
+# The flag is baked static into the image (src/flag.txt) and packed into the
+# QSPI recorder at start; the platform never injects it via env.
+#
+# SIGNING KEYS: src/.dockerignore excludes organizer/keys/, so every image
+# build generates a fresh random production Ed25519 keypair; only the public
+# key ends up in the bootloader, and no private key exists in the image, the
+# download or the repo. That is by design: players never need the production
+# key. challenge/images/recorder-reader.bin is an unsigned payload that
+# players sign with their own key. organizer/keys/ only serves local builds.
+
+challenges:
+  - overrideId: kestrel-recovery
+    category: honeywell
+    name: Kestrel Recovery
+    tags:
+      - map:shi-prime
+    author: Honeywell
+    description: |
+      Three days after the anomaly **Kestrel-3** is still in recovery. The
+      image in its flight slot fails the recovery bootloader's checks, so the
+      unit falls back to a diagnostic maintenance console. Mask-ROM selects a
+      recovery bootloader, that bootloader verifies the flight image before
+      handing over control, and the production signing material for a normal
+      replacement image is not available to you.
+
+      Your kit includes a **maintenance payload** that reads the isolated
+      flight-data recorder. Get that payload **accepted and executed in the
+      flight slot** despite the bootloader's checks, then retrieve the flag it
+      reports.
+
+      The download has the stripped diagnostic FSW, the signed maintenance
+      payload, the wire/boot/image-header protocol notes and a remote console;
+      it contains no flag.
+
+      The live endpoint is TLS-wrapped. Connect with
+      `ncat --ssl <host> <port>` or
+      `openssl s_client -quiet -connect <host>:<port>`, or point the bundled
+      console at a local TLS tunnel.
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: kestrel-recovery   # never change after launch
+      timeoutMilliseconds: 1800000               # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-kestrel-recovery:latest
+            networks:
+              - internal
+            expose:
+              - '43211'
+            read_only: true
+            tmpfs:
+              /tmp: rw,size=64m
+              # QEMU's `snapshot=on` overlay for the QSPI recorder drive is a
+              # temporary file created under /var/tmp, which this version of
+              # qemu-system-arm uses regardless of $TMPDIR. On a read-only
+              # rootfs that path is not writable, so give it a small tmpfs.
+              /var/tmp: rw,size=16m
+            mem_limit: 512m
+            cpus: 0.5
+            pids_limit: 256
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: kestrel-recovery
+          containerName: app
+          containerPort: 43211
+          title: Connect to the maintenance console
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-kestrel-recovery
+      tag: latest
+      registryName: instancer

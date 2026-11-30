@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIE-1100 &middot; Technician Console</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="model">SIE-1100</span>
+    <span class="subtitle">Serial / Ethernet Converter</span>
+  </div>
+  <div class="topbar-right">
+    <span id="link-pill" class="pill pill-unknown">Link &mdash;</span>
+    <span id="conn-pill" class="pill pill-unknown">Connecting</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="card" id="card-status">
+    <div class="card-head">
+      <h2>Status</h2>
+      <button type="button" class="btn ghost" id="refresh-status">Refresh</button>
+    </div>
+    <dl class="facts" id="facts">
+      <div><dt>Model</dt><dd id="f-model">&mdash;</dd></div>
+      <div><dt>Serial number</dt><dd id="f-serial">&mdash;</dd></div>
+      <div><dt>Firmware</dt><dd id="f-firmware">&mdash;</dd></div>
+      <div><dt>Uptime</dt><dd id="f-uptime">&mdash;</dd></div>
+      <div><dt>Serial port</dt><dd id="f-port">&mdash;</dd></div>
+      <div><dt>OT link</dt><dd id="f-link">&mdash;</dd></div>
+      <div><dt>RX bytes</dt><dd id="f-rx">&mdash;</dd></div>
+      <div><dt>TX bytes</dt><dd id="f-tx">&mdash;</dd></div>
+    </dl>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="card" id="card-config">
+    <div class="card-head">
+      <h2>Serial port configuration</h2>
+    </div>
+
+    <form id="cfg" autocomplete="off">
+      <div class="grid">
+        <label class="field">
+          <span>Baud rate</span>
+          <select name="baud">
+            <option>9600</option><option>19200</option><option>38400</option>
+            <option>57600</option><option selected>115200</option>
+            <option>230400</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Data bits</span>
+          <select name="data_bits">
+            <option>5</option><option>6</option><option>7</option>
+            <option selected>8</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Parity</span>
+          <select name="parity">
+            <option value="0" selected>none</option>
+            <option value="1">odd</option>
+            <option value="2">even</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Stop bits</span>
+          <select name="stop_bits">
+            <option selected>1</option><option>2</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>RX buffer <em>bytes</em></span>
+          <input type="number" name="buf_rx" min="64" max="512" step="1"
+                 value="512">
+        </label>
+
+        <label class="field">
+          <span>TX buffer <em>bytes</em></span>
+          <input type="number" name="buf_tx" min="64" max="512" step="1"
+                 value="512">
+        </label>
+      </div>
+
+      <label class="switch">
+        <input type="checkbox" name="port_enabled" value="1" checked>
+        <span class="track"><span class="knob"></span></span>
+        <span class="switch-label">Serial port enabled</span>
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Apply</button>
+        <button type="button" class="btn ghost" id="revert">Revert to defaults</button>
+        <span class="msg" id="cfgmsg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ------------------------------------------------------------------ -->
+  <section class="card" id="card-diag">
+    <div class="card-head">
+      <h2>Diagnostics</h2>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab is-active" role="tab"
+              data-tab="capture" aria-selected="true">Packet capture</button>
+      <button type="button" class="tab" role="tab"
+              data-tab="logs" aria-selected="false">Service logs</button>
+      <button type="button" class="tab" role="tab"
+              data-tab="support" aria-selected="false">Support</button>
+    </div>
+
+    <!-- Packet capture ------------------------------------------------- -->
+    <div class="panel is-active" id="panel-capture" role="tabpanel">
+      <form id="capture-form" autocomplete="off">
+        <div class="grid">
+          <label class="field">
+            <span>Interface</span>
+            <input type="text" name="iface" id="iface" value="eth0"
+                   maxlength="128" required>
+          </label>
+
+          <label class="field">
+            <span>Filter</span>
+            <select name="filter" id="filter">
+              <option value="all" selected>all packets</option>
+              <option value="tcp">TCP</option>
+              <option value="udp">UDP</option>
+              <option value="icmp">ICMP</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Packet count</span>
+            <input type="number" name="count" id="count" min="1" max="2000"
+                   step="1" value="200">
+          </label>
+
+          <label class="field">
+            <span>Snap length <em>bytes</em></span>
+            <input type="number" name="snaplen" id="snaplen" min="64"
+                   max="262144" step="1" value="160">
+          </label>
+
+          <label class="field">
+            <span>Timeout <em>seconds</em></span>
+            <input type="number" name="timeout" id="timeout" min="1" max="30"
+                   step="1" value="12">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="capture">
+            Run capture
+          </button>
+          <span class="msg" id="capturemsg" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Logs ------------------------------------------------------------ -->
+    <div class="panel" id="panel-logs" role="tabpanel">
+      <div class="actions">
+        <button type="button" class="btn ghost" id="refresh-logs">
+          Refresh logs
+        </button>
+        <label class="check">
+          <input type="checkbox" id="autolog"> auto-refresh
+        </label>
+        <span class="msg" id="logmsg" role="status" aria-live="polite"></span>
+      </div>
+      <pre id="logview" class="logview"></pre>
+    </div>
+
+    <!-- Support --------------------------------------------------------- -->
+    <div class="panel" id="panel-support" role="tabpanel">
+      <p class="muted">
+        The support bundle collects the serial daemon log, the management
+        worker log, the current port configuration and a status snapshot.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/api/diagnostics/bundle" download>
+          Download support bundle
+        </a>
+        <span class="msg" id="supportmsg" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span id="foot-model">SIE-1100</span>
+  <span class="dot">&middot;</span>
+  <span id="foot-fw">&mdash;</span>
+  <span class="dot">&middot;</span>
+  <span id="foot-serial">&mdash;</span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

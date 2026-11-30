@@ -1,0 +1,71 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# Copy this folder's kona.yaml + src/ (+ challenge/ for the download) to
+#   challenges/web/sabotage-comms/  in the infra repo and run:
+#   ./sync.sh --only web/sabotage-comms
+#
+# The image ships a pre-built, non-PIE php (see src/Dockerfile) and runs it with
+# ASLR off, so every code/libc/heap address is fixed. That needs a writable fs
+# (root plants /flag.txt; the exploit stages the flag into the docroot), the
+# three caps setpriv uses to drop root->comms, and a relaxed seccomp profile
+# (the default one blocks the ASLR-off personality). no-new-privileges is left
+# OFF: it is incompatible with the root->comms exec and opens no privesc path.
+
+challenges:
+  - overrideId: sabotage-comms
+    category: pwn
+    name: '[Hard] Sabotage Comms'
+    author: pegielm
+    description: |
+      php is sus
+    tags:
+      - map:sab-comms
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: sabotage-comms    # never change after launch
+      timeoutMilliseconds: 1800000              # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-sabotage-comms:latest
+            networks:
+              - internal
+            expose:
+              - '8080'
+            read_only: false
+            cap_drop:
+              - ALL
+            cap_add:
+              - SETUID
+              - SETGID
+              - SETPCAP
+            security_opt:
+              - seccomp=unconfined
+            mem_limit: 512m
+            cpus: 0.75
+            pids_limit: 256
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https                 # https on the real server (wildcard cert)
+          hostPrefix: sabotage-comms
+          containerName: app
+          containerPort: 8080
+          title: Open the comms console
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-sabotage-comms
+      tag: latest
+      registryName: instancer

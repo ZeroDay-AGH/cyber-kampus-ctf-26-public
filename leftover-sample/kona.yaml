@@ -1,0 +1,21 @@
+challenges:
+  - overrideId: leftover-sample
+    category: rev
+    name: '[Medium] Leftover Sample'
+    author: pegielm
+    description: |
+      MedBay's new sample integrity checker passed review with flying colours:
+      it is built from nothing but `mov`, it does the same work for every
+      sample, and it cleans up after itself :)
+    tags:
+      - map:med-sample
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100

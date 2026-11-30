@@ -1,0 +1,55 @@
+challenges:
+  - overrideId: crewmate-management-system
+    category: pwn
+    name: '[Easy] Crewmate Management System'
+    author: jbktn
+    description: |
+      The ship's personnel records are served from a central console. It only
+      accepts crewmate names and their parameters, but the developers left one
+      debugging helper switched on.
+
+      Connect with TLS, e.g. `ncat --ssl <host> 1337` or
+      `openssl s_client -quiet -connect <host>:1337`.
+    tags:
+      - map:adm-admin
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: crewmate-management-system   # never change after launch
+      timeoutMilliseconds: 900000                          # 15 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-crewmate-management-system:latest
+            networks:
+              - internal
+            expose:
+              - '1337'
+            mem_limit: 128m
+            cpus: 0.25
+            pids_limit: 64
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: crewmate-management-system
+          containerName: app
+          containerPort: 1337
+          title: Connect
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-crewmate-management-system
+      tag: latest
+      registryName: instancer

@@ -1,0 +1,15 @@
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+find_program(CMAKE_C_COMPILER arm-none-eabi-gcc REQUIRED)
+find_program(CMAKE_ASM_COMPILER arm-none-eabi-gcc REQUIRED)
+find_program(CMAKE_AR arm-none-eabi-ar REQUIRED)
+find_program(CMAKE_RANLIB arm-none-eabi-ranlib REQUIRED)
+find_program(CMAKE_OBJCOPY arm-none-eabi-objcopy REQUIRED)
+find_program(CMAKE_OBJDUMP arm-none-eabi-objdump REQUIRED)
+find_program(CMAKE_READELF arm-none-eabi-readelf REQUIRED)
+find_program(CMAKE_STRIP arm-none-eabi-strip REQUIRED)
+
+set(CMAKE_C_COMPILER_FORCED TRUE)
+set(CMAKE_ASM_COMPILER_FORCED TRUE)

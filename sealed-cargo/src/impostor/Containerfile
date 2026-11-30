@@ -1,0 +1,6 @@
+FROM docker.io/library/alpine:3.24.4
+RUN apk add --no-cache openssl
+COPY keygen.sh seal.sh /opt/o2/
+RUN /opt/o2/keygen.sh
+RUN rm -f /opt/o2/priv.der /opt/o2/keygen.sh
+ENTRYPOINT ["/opt/o2/seal.sh"]

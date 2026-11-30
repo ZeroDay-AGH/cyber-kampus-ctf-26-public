@@ -1,0 +1,127 @@
+# CONFIG_SITE for cross-compiling Python for the Challenge-3 appliance.
+#
+# Python's configure probes a number of things by compiling and *running*
+# a test program. While cross-compiling those programs cannot be executed,
+# so the configure refuses to continue and asks for the answers to be
+# supplied.
+#
+# Every answer here is a property of the target's glibc, not of the
+# compiler, so the values are the same for every AArch64 Linux target.
+#
+# Used as:  ./configure ... CONFIG_SITE=<this file>
+
+# --- device files -------------------------------------------------------
+# The guest's devtmpfs provides /dev/ptmx.
+ac_cv_file__dev_ptmx="yes"
+ac_cv_file__dev_ptc="no"
+
+# --- networking ---------------------------------------------------------
+# glibc has all of these. The getaddrinfo check is separate and glibc's
+# implementation is not buggy.
+ac_cv_func_getaddrinfo="yes"
+ac_cv_buggy_getaddrinfo="no"
+ac_cv_func_gethostbyname="yes"
+ac_cv_func_gethostbyaddr="yes"
+ac_cv_func_getnameinfo="yes"
+ac_cv_func_getservbyname="yes"
+ac_cv_func_getservbyport="yes"
+ac_cv_func_inet_ntop="yes"
+ac_cv_func_inet_pton="yes"
+
+# --- time ---------------------------------------------------------------
+ac_cv_func_gettimeofday="yes"
+ac_cv_func_clock_gettime="yes"
+ac_cv_func_clock_getres="yes"
+ac_cv_func_clock_settime="yes"
+ac_cv_func_clock_nanosleep="yes"
+ac_cv_func_nanosleep="yes"
+
+# --- process and thread primitives -------------------------------------
+ac_cv_func_fork="yes"
+ac_cv_func_vfork="yes"
+ac_cv_func_sem_open="yes"
+ac_cv_func_sem_timedwait="yes"
+ac_cv_func_pthread_tryjoin_np="yes"
+ac_cv_func_pthread_condattr_setclock="yes"
+ac_cv_func_pthread_kill="yes"
+ac_cv_func_sched_getaffinity="yes"
+ac_cv_func_sched_yield="yes"
+ac_cv_func_setpgrp="yes"
+ac_cv_func_setns="yes"
+ac_cv_func_unshare="yes"
+ac_cv_func_getgrouplist="yes"
+ac_cv_func_getresuid="yes"
+ac_cv_func_getresgid="yes"
+
+# --- filesystem ---------------------------------------------------------
+ac_cv_func_fstat64="yes"
+ac_cv_func_statvfs="yes"
+ac_cv_func_statvfs64="yes"
+ac_cv_func_fchmodat="yes"
+ac_cv_func_fchownat="yes"
+ac_cv_func_linkat="yes"
+ac_cv_func_symlinkat="yes"
+ac_cv_func_readlinkat="yes"
+ac_cv_func_unlinkat="yes"
+ac_cv_func_mkdirat="yes"
+ac_cv_func_openat="yes"
+ac_cv_func_fchdir="yes"
+ac_cv_func_pread="yes"
+ac_cv_func_pwrite="yes"
+ac_cv_func_pread64="yes"
+ac_cv_func_pwrite64="yes"
+ac_cv_func_fallocate="yes"
+ac_cv_func_posix_fallocate="yes"
+ac_cv_func_posix_memalign="yes"
+ac_cv_func_memmove="yes"
+ac_cv_func_memset="yes"
+ac_cv_func_strnlen="yes"
+ac_cv_func_strlcpy="yes"
+ac_cv_func_sigaction="yes"
+ac_cv_func_sigemptyset="yes"
+ac_cv_func_sigaddset="yes"
+ac_cv_func_sigprocmask="yes"
+ac_cv_func_utimensat="yes"
+ac_cv_func_syncfs="yes"
+ac_cv_func_getcwd="yes"
+ac_cv_func_chdir="yes"
+ac_cv_func_mprotect="yes"
+ac_cv_func_mremap="yes"
+ac_cv_func_mmap="yes"
+ac_cv_func_munmap="yes"
+ac_cv_func_dlopen="yes"
+ac_cv_func_dlsym="yes"
+ac_cv_func_dlclose="yes"
+ac_cv_func_clock_gettime="yes"
+
+# --- headers ------------------------------------------------------------
+ac_cv_header_netinet_tcp_h="yes"
+ac_cv_header_netinet_in_h="yes"
+ac_cv_header_arpa_inet_h="yes"
+ac_cv_header_netdb_h="yes"
+ac_cv_header_sys_epoll_h="yes"
+ac_cv_header_sys_eventfd_h="yes"
+ac_cv_header_sys_timerfd_h="yes"
+ac_cv_header_sys_mman_h="yes"
+ac_cv_header_sys_resource_h="yes"
+ac_cv_header_sys_sendfile_h="yes"
+ac_cv_header_sys_sysmacros_h="yes"
+ac_cv_header_sys_uio_h="yes"
+ac_cv_header_poll_h="yes"
+ac_cv_header_termios_h="yes"
+ac_cv_header_stdbool_h="yes"
+ac_cv_header_stdbool_h="yes"
+ac_cv_header_pty_h="yes"
+ac_cv_header_util_h="no"
+ac_cv_header_utime_h="yes"
+ac_cv_header_asm_sigcontext_h="yes"
+
+# The optional compression modules (zlib, bzip2, lzma) are NOT disabled
+# here: those cache variables are outputs of configure's detection, not
+# inputs, so setting them has no effect.
+#
+# Instead the build passes --with-pkg-config=no, which stops configure
+# from picking up the host's libraries, and sets the documented
+# BZIP2_CFLAGS / LIBLZMA_CFLAGS / ZLIB_CFLAGS overrides to empty so those
+# modules are simply not built. zstd IS built for the target, so its
+# LIBZSTD_CFLAGS and LIBZSTD_LIBS point at the sysroot.

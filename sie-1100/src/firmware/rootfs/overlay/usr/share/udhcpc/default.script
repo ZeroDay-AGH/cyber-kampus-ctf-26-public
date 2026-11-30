@@ -1,0 +1,48 @@
+#!/bin/sh
+#
+# BusyBox udhcpc lease script.
+#
+# udhcpc calls this with the lease information in the environment. The
+# "bound" case applies the address, the netmask and the default route;
+# "renew" and "bound" are the same for a static appliance, and the
+# "deconfig" case takes the address away again.
+#
+# The appliance is an embedded device on a managed network: it takes one
+# address over DHCP and keeps it. There is no roaming to do.
+
+[ -z "$1" ] && exit 1
+
+case "$1" in
+    deconfig)
+        /sbin/ifconfig "$interface" 0.0.0.0
+        ;;
+    renew|bound)
+        /sbin/ifconfig "$interface" "$ip" netmask "${subnet:-255.255.255.0}" up
+        if [ -n "$router" ]; then
+            # BusyBox's ip applet replaces the old route applet.
+            /sbin/ip route del default 2>/dev/null
+            for gw in $router; do
+                /sbin/ip route add default via "$gw" dev "$interface"
+            done
+        fi
+        # The name server is optional; the appliance does not depend on
+        # it. The root filesystem is read-only, so the file is kept on
+        # the writable state partition instead.
+        if [ -n "$dns" ]; then
+            : > /data/resolv.conf 2>/dev/null || true
+            for ns in $dns; do
+                echo "nameserver $ns" >> /data/resolv.conf 2>/dev/null || true
+            done
+        fi
+        # Record what was applied, so the interface state can be read
+        # back from the management log.
+        {
+            echo "--- udhcpc bound ---"
+            echo "interface=$interface ip=$ip netmask=$subnet router=$router"
+            /sbin/ip addr show
+            /sbin/ip route show
+        } >> /var/log/management.log 2>&1
+        ;;
+esac
+
+exit 0

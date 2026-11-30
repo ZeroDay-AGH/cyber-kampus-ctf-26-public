@@ -1,0 +1,194 @@
+:root{--bg:#0e1116;--panel:#171c24;--line:#2a3240;--txt:#e7ecf3;--muted:#8a97a8;--red:#ff5a5a;--accent:#5b9bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px}
+h1{margin:.2em 0}.sub{color:var(--muted);font-size:.7em;font-weight:400}
+a{color:var(--accent)}
+.btn{display:inline-block;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:6px 6px 6px 0;cursor:pointer;font:inherit;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#06101f;font-weight:600}
+.btn.vote{background:var(--red);border-color:var(--red);color:#1a0000;font-weight:600;width:100%}
+input{background:#0b0e13;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;margin:6px 6px 6px 0;font:inherit}
+form{margin:12px 0}
+.avatar{width:120px;height:140px;border-radius:14px;background:#0b0e13;border:1px solid var(--line);display:block}
+.crewgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0}
+.crewcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.crewcard .avatar{width:100%;height:150px;margin:0 auto 10px}
+.cname{font-weight:600;margin-bottom:10px;word-break:break-word}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:120px;max-height:260px;overflow:auto}
+.chat .m{margin:2px 0}.chat .who{color:var(--accent);font-weight:600}
+.chat .sys .who{color:var(--muted)}
+#status,#out{margin-top:12px;color:var(--muted)}
+.win{color:#5bd97a;font-weight:700}.lose{color:var(--red);font-weight:700}
+
+/* ---------- profile page ---------- */
+.pfp{width:120px;height:120px;background:#0b0e13;border:1px solid var(--line);border-radius:14px;display:block}
+
+/* ---------- meeting ---------- */
+body:has(.meet){overflow:hidden}
+body:has(.meet) .wrap{max-width:none;margin:0;padding:0}
+.meet{position:fixed;inset:0;display:grid;grid-template-columns:1fr 340px;gap:18px;padding:22px;
+  background:radial-gradient(900px 500px at 20% 0,#14213a,#070a12 70%);animation:fadein 1.6s ease-out both}
+.board{display:flex;flex-direction:column;min-height:0;background:#c9d4e2;border:6px solid #5d6d85;
+  border-radius:22px;padding:18px 22px;color:#16202e;overflow:auto}
+.board h1{margin:0 0 14px;font-size:26px;letter-spacing:.5px;color:#16202e}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-content:start}
+.plate{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;
+  background:#eef3f9;border:3px solid #8a9bb3;border-radius:14px;padding:8px 12px 8px 8px;min-height:84px}
+.plate.picked{border-color:#c1121f;background:#fde8ea}
+.pic{position:relative;width:64px;height:68px;margin-top:6px}
+.pic .cm{position:absolute;left:50%;top:6px;transform:translateX(-50%);}
+.pic .crewmate{--cm-scale:.2}
+.pfpbadge{position:absolute;right:-8px;bottom:-4px;width:30px;height:30px;border-radius:8px;
+  border:2px solid #16202e;background:#16202e}
+.pname{min-width:0;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tagyou{margin-left:8px;font-size:.7em;font-weight:700;color:#fff;background:#4a6fa5;border-radius:999px;padding:1px 8px}
+.chk{width:22px;height:22px;text-align:center;line-height:22px;font-size:24px;font-weight:900;color:#1c9a47}
+.plate.done .chk::after{content:'\2713'}
+.plate .btn.vote{width:auto;margin:0;padding:8px 18px;background:#c1121f;border-color:#8f0d17;color:#fff;font-weight:800}
+.plate .btn.vote:disabled{opacity:.35;cursor:default}
+#status{margin-top:auto;padding-top:12px;color:#6a1a1a;font-weight:700}
+.chatcol{display:flex;flex-direction:column;min-height:0;background:#0d1522cc;border:1px solid #223049;border-radius:18px;padding:14px}
+.chatcol .chat{flex:1;max-height:none;background:none;border:none;padding:0}
+.chatcol form{display:flex;gap:6px;margin:10px 0 0}
+.chatcol input{flex:1;min-width:0;margin:0}
+.chatcol .btn{margin:0}
+.result{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;text-align:center;animation:fadein 1s ease-out both}
+.result[hidden]{display:none}
+.result h2{margin:0;font-family:Impact,Haettenschweiler,'Arial Narrow Bold',system-ui,sans-serif;font-size:72px;letter-spacing:4px}
+.result.won h2{color:#5bd97a;text-shadow:0 4px 0 #14502a}
+.result.lost h2{color:#ff4d4d;text-shadow:0 4px 0 #6a1010}
+.result p{margin:0;color:var(--muted)}
+.result code{display:block;margin:6px 0 10px;padding:10px 16px;background:#0b0e13;border:1px solid var(--line);
+  border-radius:10px;color:#5bd97a;font-size:1.05em;user-select:all;word-break:break-all;max-width:90vw}
+@media(max-width:820px){.meet{grid-template-columns:1fr;grid-template-rows:1fr 220px;padding:10px;gap:10px}.result h2{font-size:48px}}
+
+/* ---------- crewmate (pure HTML/CSS) ----------
+   Drawn at a natural size of ~215x275px inside .cm-fig, then scaled with
+   --cm-scale. The wrapper takes the scaled size so it lays out normally. */
+.crewmate{
+  --base-color:#8a071d;--lighter-base-color:#d9041a;
+  --face-color:#73989e;--lighter-face-color:#CAE8ED;--border-color:#000000;
+  --cm-scale:.5;
+  position:relative;flex:none;
+  width:calc(215px * var(--cm-scale));height:calc(275px * var(--cm-scale))}
+.crewmate *{box-sizing:border-box;margin:0;padding:0}
+.crewmate .cm-fig{position:absolute;left:0;top:0;width:215px;height:275px;
+  transform:scale(var(--cm-scale));transform-origin:0 0}
+.crew-red{--base-color:#8a071d;--lighter-base-color:#d9041a}
+.crew-blue{--base-color:#1546a0;--lighter-base-color:#5b9bff}
+.crew-green{--base-color:#1b7a3a;--lighter-base-color:#5bd97a}
+.crew-cyan{--base-color:#0f7d86;--lighter-base-color:#57e0e0}
+.crew-orange{--base-color:#b85c0a;--lighter-base-color:#ffae57}
+.crew-pink{--base-color:#c22b7a;--lighter-base-color:#ff8fc7}
+.crew-yellow{--base-color:#b8960a;--lighter-base-color:#ffe066}
+.crew-purple{--base-color:#5a2fb8;--lighter-base-color:#b08cff}
+
+.crewmate .body{position:absolute;left:50px;top:0;width:155px;height:230px;
+  background-color:var(--base-color);border:12px solid var(--border-color);
+  border-radius:70px 85px 70px 0}
+.crewmate .body-light-part{position:absolute;top:0;right:0;z-index:1;width:95%;height:90%;
+  background-color:var(--lighter-base-color);transform:rotate(-2deg);
+  border-radius:40% 50% 36% 30%}
+.crewmate .face{position:absolute;right:-20px;top:25px;z-index:2;
+  background-color:var(--face-color);width:130px;height:90px;transform:rotate(-4deg);
+  border:12px solid var(--border-color);border-radius:70px 90px 110px 110px}
+.crewmate .face-light-part{position:relative;width:94px;height:50px;margin:0 12px;
+  background-color:var(--lighter-face-color);border-radius:30% 40% 55% 50%;display:inline-block}
+.crewmate .shimmer{position:relative;margin:4px 25px;width:50px;height:20px;
+  background-color:#fff;border-radius:40% 50% 50% 40%}
+.crewmate .backpack{position:absolute;left:0;top:65px;width:50px;height:150px;
+  transform:translate(-100%);background-color:var(--base-color);
+  border:12px solid var(--border-color);border-radius:40% 0 0 50%}
+.crewmate .backpack-light-part{margin-left:2px;height:25px;width:calc(100% - 2px);
+  background-color:var(--lighter-base-color);border-radius:50% 0 0 20%}
+.crewmate .leg-left{position:absolute;bottom:.5px;left:-12px;width:65px;height:55px;
+  transform:translateY(55px);background-color:var(--base-color);
+  border:12px solid var(--border-color);border-top:none;border-radius:0 0 40% 60%}
+.crewmate .leg-right-under{position:absolute;bottom:-4px;left:70px;width:65px;height:32px;
+  background-color:var(--base-color);border-right:12px solid var(--border-color)}
+.crewmate .leg-right{position:absolute;bottom:-50px;left:70px;width:65px;height:50px;
+  background-color:var(--base-color);border:12px solid var(--border-color);
+  border-top:none;border-radius:0 0 40% 60%}
+
+/* ---------- home / profile ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.link{background:none;border:none;color:var(--accent);font:inherit;cursor:pointer;padding:0}
+.msg{min-height:1.4em;color:var(--muted);font-size:.9em;margin:6px 0}
+.home{display:flex;flex-direction:column;align-items:center;padding-top:30px;text-align:center}
+.stand{--cm-scale:.9;padding-top:90px;display:flex;justify-content:center}
+.stand .crewmate{margin:0 auto}
+.uname{font-size:1.3em;font-weight:700;margin:14px 0 6px}
+.swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #0b0e13;cursor:pointer;
+  background:var(--lighter-base-color)}
+.swatch.sel{outline:2px solid var(--accent);outline-offset:3px}
+.btn.small{padding:6px 12px;font-size:.9em}
+.btn.big{padding:12px 44px;font-size:1.1em;margin-top:10px}
+.authcard{max-width:320px;margin:12vh auto 0;text-align:center}
+.authcard input{display:block;width:100%;margin:8px 0}
+.profile section{margin:22px 0;padding-top:6px;border-top:1px solid var(--line)}
+.profile h3{margin:.6em 0}
+.profile input{margin-right:6px}
+.crewmate .hat{position:absolute;left:55px;bottom:248px;width:140px;max-height:150px;
+  object-fit:contain;z-index:6;pointer-events:none}
+
+/* ---------- play (top-down map) ---------- */
+body:has(.play){overflow:hidden}
+body:has(.play) .wrap{max-width:none;margin:0;padding:0}
+.play{position:fixed;inset:0;z-index:5;background:#000}
+.taskbar{position:absolute;left:16px;top:14px;z-index:2;width:min(380px,55vw);height:30px;background:#2c3438;
+  border:3px solid #000;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px #0008}
+.taskbar .fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#5be64a,#2fa81f);transition:width .6s linear}
+.taskbar span{position:absolute;left:12px;top:0;line-height:24px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  font-size:13px;color:#fff;text-shadow:1px 1px 0 #000}
+.ico{position:absolute;right:16px;top:14px;z-index:2;width:42px;height:42px;padding:0;display:grid;place-items:center;
+  background:#0d1522cc;border:2px solid #fff3;border-radius:12px;cursor:pointer}
+.ico:hover{background:#1a2a44}
+.ico svg,.act svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico svg{width:22px;height:22px}
+.actions{position:absolute;right:22px;bottom:22px;z-index:2;display:flex;align-items:flex-end;gap:14px}
+.act{position:relative;width:74px;height:74px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:radial-gradient(circle at 35% 30%,#46597a,#1a2740);border:3px solid #0a0f18;border-radius:50%;
+  box-shadow:0 0 0 2px #fff3,0 6px 14px #0009;cursor:pointer;color:#fff;transition:transform .1s,filter .15s,opacity .15s}
+.act svg{width:28px;height:28px}
+.act b{font-size:11px;letter-spacing:1px;text-transform:uppercase;text-shadow:1px 1px 0 #000}
+.act:hover:not(:disabled){transform:translateY(-2px)}
+.act:active:not(:disabled){transform:scale(.94)}
+.act:disabled{filter:grayscale(1) brightness(.6);opacity:.65;cursor:default}
+.act.kill{width:96px;height:96px;background:radial-gradient(circle at 35% 30%,#ff5a5a,#a30d17)}
+.act.kill svg{width:36px;height:36px}
+.act.kill .cd{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#000a;
+  font:800 34px system-ui,sans-serif;font-style:normal}
+.act.kill .cd:empty{display:none}
+.stage{position:absolute;inset:0;background:#000;overflow:hidden}
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle 107vh at 50% calc(50% + 4vh),transparent 55%,rgba(0,0,0,.55))}
+.stage canvas{display:block;width:100%;height:100%;outline:none;cursor:crosshair;touch-action:none}
+.roomname{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:26px;font-weight:800;
+  text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;pointer-events:none}
+.fade{position:absolute;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none;
+  transition:opacity 1.2s ease}
+.fade.on{opacity:1}
+
+/* meeting screen fades in from black */
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* ejection: starry space, the voted-out crewmate spins across the screen */
+.eject{position:absolute;inset:0;z-index:9;overflow:hidden;background:#02030a;contain:strict;animation:fadein .8s ease-out both}
+.meet.over .board,.meet.over .chatcol{visibility:hidden}
+.eject[hidden]{display:none}
+.stars{position:absolute;top:0;bottom:0;left:0;right:-360px;background-repeat:repeat;will-change:transform}
+.stars.s1{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfe3ff,transparent),
+  radial-gradient(2px 2px at 220px 160px,#fff,transparent),radial-gradient(1px 1px at 60px 190px,#fff,transparent);
+  background-size:260px 220px;animation:drift1 6s linear infinite}
+.stars.s2{background-image:radial-gradient(1px 1px at 40px 60px,#9db7ff,transparent),radial-gradient(1.5px 1.5px at 150px 20px,#fff,transparent),
+  radial-gradient(1px 1px at 90px 140px,#fff,transparent);background-size:180px 160px;opacity:.7;animation:drift2 12s linear infinite}
+.stars.s3{background-image:radial-gradient(1px 1px at 30px 40px,#fff,transparent),radial-gradient(1px 1px at 100px 110px,#cfe3ff,transparent);
+  background-size:120px 130px;opacity:.5;animation:drift3 24s linear infinite}
+@keyframes drift1{to{transform:translate3d(-260px,0,0)}}
+@keyframes drift2{to{transform:translate3d(-180px,0,0)}}
+@keyframes drift3{to{transform:translate3d(-120px,0,0)}}
+.spinner{position:absolute;left:0;top:42%;--cm-scale:.9;will-change:transform}
+.eject p{position:absolute;left:0;right:0;bottom:16%;margin:0;text-align:center;font-size:28px;font-weight:700;
+  color:#fff;opacity:0;transition:opacity .8s}
+.eject p.on{opacity:1}

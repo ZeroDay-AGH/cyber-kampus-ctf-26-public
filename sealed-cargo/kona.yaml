@@ -1,0 +1,22 @@
+challenges:
+  - overrideId: sealed-cargo
+    category: forensics
+    name: '[Medium] Sealed Cargo'
+    author: jbktn
+    description: |
+      The storage-bay server's cargo manifest got sealed overnight and someone left a note. We pulled the disk
+      before anyone could vent. Find out what was in the manifest.
+
+      Flag format: `zeroday{...}`
+    tags:
+      - map:sto-fuel
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100

@@ -1,0 +1,9 @@
+.git/
+.venv/
+build/
+dist/
+artifacts/
+docs/
+organizer/keys/
+**/__pycache__/
+*.py[cod]

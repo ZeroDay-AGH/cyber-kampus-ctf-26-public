@@ -1,0 +1,3 @@
+# Make "New Issue" go straight to the crew report form.
+blank_issues_enabled: false
+contact_links: []

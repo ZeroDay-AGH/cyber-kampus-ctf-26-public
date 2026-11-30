@@ -1,0 +1,44 @@
+html, body { margin: 0; height: 100%; background: #161a1d; overflow: hidden; }
+body { font-family: Arial, Helvetica, sans-serif; user-select: none; -webkit-user-select: none; }
+#scene { display: block; width: 100vw; height: 100vh; touch-action: none; }
+
+
+#card { cursor: pointer; transition: transform .45s ease; }
+#card.in-reader { cursor: grab; }
+#card.dragging { transition: none; cursor: grabbing; }
+
+#led-red.on { fill: #ff2626; filter: url(#glow); }
+#led-green.on { fill: #3df06c; filter: url(#glow); }
+
+#done {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  pointer-events: none;
+}
+#done.show { display: flex; animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.done-title {
+  font-size: clamp(36px, 8vw, 84px);
+  font-weight: bold;
+  color: #fff;
+  -webkit-text-stroke: 4px #000;
+  paint-order: stroke fill;
+}
+.done-flag {
+  pointer-events: auto;
+  max-width: 90vw;
+  padding: 12px 20px;
+  background: #1f4a2b;
+  border: 5px solid #0d0d0d;
+  color: #cdf6cd;
+  font: 24px "Share Tech Mono", "Courier New", monospace;
+  word-break: break-all;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}

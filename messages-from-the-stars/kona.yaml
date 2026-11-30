@@ -1,0 +1,20 @@
+challenges:
+  - overrideId: messages-from-the-stars
+    category: forensics
+    name: '[Easy] Messages From The Stars'
+    tags:
+      - map:nav-chart
+    author: joki
+    description: |
+      We've received a strange signal, looks like it came from the general direction of the solar system. 
+      Think you can decode it, crewmate?
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100

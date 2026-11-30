@@ -1,0 +1,88 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# Copy this folder's kona.yaml + src/ + challenge/ to
+#   challenges/honeywell/lost-telecommand/  in the infra repo and run:
+#   ./sync.sh --only honeywell/lost-telecommand
+#
+# instanced-tcp: each instance boots the backup OBC firmware under QEMU
+# (qemu-system-arm, mps2-an385 / Cortex-M3) behind a UART proxy. Players
+# connect over TLS, drive the LTCP telecommand protocol, and the verifier
+# returns the flag once the OBC reports MODE=DIAGNOSTIC. The flag is baked
+# static into the image (src/flag.txt); the entrypoint reads it into
+# CTF_FLAG at start, the platform never injects it.
+#
+# The download (challenge/) is the stripped firmware + ground-station client
+# for offline analysis and local practice; it carries no flag.
+
+challenges:
+  - overrideId: lost-telecommand
+    category: honeywell
+    name: Lost Telecommand
+    tags:
+      - map:nav-steering
+    author: Honeywell
+    description: |
+      At 04:17 UTC **Kestrel-3** dropped to its backup on-board computer: an
+      Arm Cortex-M3 running flight software 3.7. It answers over LTCP, a small
+      serial telecommand protocol, but normal operations will not resume until
+      it is put into **diagnostic mode** -- and the telecommand that does it was
+      never exposed in the operator interface and lost after integration tests.
+
+      All that survived is an archived firmware image and a stale test packet
+      the current image rejects. Recover the missing telecommand, verify it
+      against the firmware in the download, then send it to the spacecraft.
+
+      The download is the stripped OBC firmware (`obc.elf`, QEMU `mps2-an385`)
+      plus a ground-station console for local practice; it contains no flag.
+
+      Each connection boots a fresh OBC with a random `SEED=...` in its banner,
+      so the telecommand has to be prepared for that session. Once the verifier
+      sees `MODE=DIAGNOSTIC` it returns the flag on the same connection.
+
+      The live endpoint is TLS-wrapped. Connect with
+      `ncat --ssl <host> <port>` or
+      `openssl s_client -quiet -connect <host>:<port>` and speak LTCP over it,
+      or point the ground station at a local TLS tunnel.
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: lost-telecommand   # never change after launch
+      timeoutMilliseconds: 1800000               # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-lost-telecommand:latest
+            networks:
+              - internal
+            expose:
+              - '43210'
+            read_only: true
+            tmpfs:
+              /tmp: rw,size=64m
+            mem_limit: 512m
+            cpus: 0.5
+            pids_limit: 256
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: lost-telecommand
+          containerName: app
+          containerPort: 43210
+          title: Connect to the spacecraft link
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-lost-telecommand
+      tag: latest
+      registryName: instancer

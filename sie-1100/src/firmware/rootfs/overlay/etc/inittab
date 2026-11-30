@@ -1,0 +1,4 @@
+::sysinit:/etc/init.d/rcS
+ttyAMA0::respawn:/bin/busybox getty -L 115200 ttyAMA0 vt100
+::ctrlaltdel:/sbin/reboot
+::shutdown:/bin/umount -a -r

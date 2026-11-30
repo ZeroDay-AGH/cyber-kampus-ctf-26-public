@@ -1,0 +1,20 @@
+# Local run: docker compose up --build -> http://localhost:8080
+# ALLOW_PRIVATE_CALLBACKS lets the unit call back to a server on this machine
+# (host.docker.internal); instances only call public endpoints.
+services:
+  app:
+    build: .
+    environment:
+      ALLOW_PRIVATE_CALLBACKS: '1'
+    ports:
+      - '8080:8080'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 32

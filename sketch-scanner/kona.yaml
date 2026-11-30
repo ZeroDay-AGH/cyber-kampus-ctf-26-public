@@ -1,0 +1,55 @@
+challenges:
+  - overrideId: sketch-scanner
+    category: web
+    name: '[Baby] Sketch Scanner'
+    author: jbktn
+    description: |
+      Saw something sus? The ship logs every incident as a hand-drawn sketch.
+      The scanner reads your drawing, turns it into a written report, and files
+      it for the Captain to review.
+
+      Rumour is the Captain never actually *reads* the reports — the console
+      just shows them and trusts the scanner to behave.
+
+      Draw carefully. The scanner reads back exactly what you give it.
+    tags:
+      - map:ue-align
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 100
+      minimumValue: 50
+    instancerConfig:
+      challengeIntegrationId: sketch-scanner     # never change after launch
+      timeoutMilliseconds: 900000                # 15 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-sketch-scanner:latest
+            networks:
+              - internal
+            expose:
+              - '5000'
+            tmpfs:
+              /tmp: rw,size=96m     # Chromium + waitress; root fs is read-only
+            mem_limit: 512m         # headless Chromium bot
+            cpus: 1
+            pids_limit: 256
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: sketch-scanner
+          containerName: app
+          containerPort: 5000
+          title: Open instance
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-sketch-scanner
+      tag: latest
+      registryName: instancer

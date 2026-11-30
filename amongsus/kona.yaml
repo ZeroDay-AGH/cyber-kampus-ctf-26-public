@@ -1,0 +1,56 @@
+challenges:
+  - overrideId: amongsus
+    category: web
+    name: '[Hard] AmongSus'
+    author: Kliprmimo
+    description: |
+      I saw red vent!
+    tags:
+      - map:adm-upload
+    flags:
+      rctf:
+        file: src/app/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: amongsus
+      timeoutMilliseconds: 1800000
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-amongsus:latest
+            networks:
+              - internal
+            expose:
+              - '3000'
+            environment:
+              # cap the concurrent headless-browser contexts so one player can't
+              # grow memory past the limit below (Chrome ~400m + 4*~80m)
+              BOT_MAX_CONTEXTS: '4'
+            tmpfs:
+              # read-only rootfs: give the writable paths their own tmpfs.
+              # mode=1777 so the unprivileged `player` (uid 10001) can write.
+              /tmp: 'rw,size=512m,mode=1777'            # headless Chrome (--disable-dev-shm-usage) + puppeteer profiles
+              /app/data/uploads: 'rw,size=16m,mode=1777' # uploaded profile pictures / hats
+              /home/player: 'rw,size=64m,mode=1777'      # Chrome cache/config under $HOME
+            mem_limit: 1024m
+            cpus: 1
+            pids_limit: 256
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: amongsus
+          containerName: app
+          containerPort: 3000
+          title: Open instance
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-amongsus
+      tag: latest
+      registryName: instancer

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swipe Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<svg id="scene" viewBox="205 50 900 620" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="grainDark" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.03  0 0 0 0 0.02  0 0 0 -2.4 1.25"/>
+    </filter>
+    <filter id="grainLight" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.75  0 0 0 4 -2.6"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9d9d9"/>
+      <stop offset=".55" stop-color="#bdbdbd"/>
+      <stop offset="1" stop-color="#9a9a9a"/>
+    </linearGradient>
+    <linearGradient id="metalFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2e2e2"/>
+      <stop offset=".6" stop-color="#c9c9c9"/>
+      <stop offset="1" stop-color="#b3b3b3"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d6d6d6"/>
+      <stop offset="1" stop-color="#b2b2b2"/>
+    </linearGradient>
+    <linearGradient id="lower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1c1c"/>
+      <stop offset=".15" stop-color="#2e2e2e"/>
+      <stop offset="1" stop-color="#2a2a2a"/>
+    </linearGradient>
+    <clipPath id="walletClip">
+      <path d="M352 512 Q 500 480 660 490 L 672 658 L 352 658 Z"/>
+      <path d="M672 498 L 918 470 L 928 658 L 676 658 Z"/>
+    </clipPath>
+    <clipPath id="windowClip"><path d="M712 516 L 892 500 L 898 658 L 716 658 Z"/></clipPath>
+    <clipPath id="panelClip"><rect x="343" y="62" width="594" height="596"/></clipPath>
+    <g id="crew">
+      <rect x="-30" y="-2" width="12" height="26" rx="5" stroke="#111" stroke-width="3"/>
+      <path d="M-20 32 V-6 a20 22 0 0 1 40 0 V32 h-14 v-10 h-12 v10 z" stroke="#111" stroke-width="3"/>
+      <ellipse cx="9" cy="-6" rx="13" ry="8" fill="#a9dcef" stroke="#111" stroke-width="3" class="visor"/>
+      <ellipse cx="12" cy="-9" rx="6" ry="2.5" fill="#fff" opacity=".8"/>
+    </g>
+  </defs>
+
+  <rect x="340" y="59" width="600" height="602" fill="#0d0d0d"/>
+  <rect x="343" y="257" width="594" height="100" fill="#8e8e8e"/>
+  <rect x="343" y="257" width="594" height="10" fill="#6c6c6c"/>
+  <rect x="352" y="281" width="576" height="66" rx="3" fill="url(#band)" stroke="#4a4a4a" stroke-width="2.5"/>
+  <line x1="343" y1="356" x2="937" y2="356" stroke="#0d0d0d" stroke-width="5"/>
+  <rect x="343" y="358" width="594" height="300" fill="url(#lower)"/>
+
+  <g id="wallet" style="cursor:pointer">
+    <g clip-path="url(#panelClip)" filter="url(#rough)">
+      <path d="M358 505 Q 520 466 680 476 L 916 462 L 926 658 L 352 658 Z" fill="#3e1b10" stroke="#111" stroke-width="5"/>
+      <path d="M418 498 L 440 462 L 470 494 Z M500 494 L 560 476 L 640 482 L 700 494 Z M752 488 L 784 462 L 820 484 Z"
+            fill="#c5d3da" stroke="#5b6870" stroke-width="2.5"/>
+      <path d="M520 492 L 600 470 L 690 486" fill="none" stroke="#8fa1aa" stroke-width="2"/>
+    </g>
+  </g>
+
+  <g id="card">
+    <g filter="url(#rough)">
+      <rect x="2" y="2" width="261" height="156" rx="14" fill="#f3f3ee" stroke="#1a1a1a" stroke-width="3"/>
+      <rect x="15" y="30" width="6" height="98" fill="#b7e2a6"/>
+      <rect x="24" y="28" width="74" height="100" rx="6" fill="#e2e2e2" stroke="#1a1a1a" stroke-width="3"/>
+      <g transform="translate(62 88) scale(1.05)" fill="#7b7b7b"><use href="#crew"/></g>
+      <path d="M190 140 L 206 76 L 248 92 L 238 142 Z M206 76 L 226 120 L 248 92" fill="none" stroke="#a7d99a" stroke-width="3"/>
+      <g id="scribbles" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></g>
+    </g>
+  </g>
+
+  <g id="wallet-front" style="cursor:pointer" clip-path="url(#panelClip)">
+    <g filter="url(#rough)">
+      <path d="M352 512 Q 500 480 660 490 L 672 658 L 352 658 Z" fill="#8a3822" stroke="#111" stroke-width="5"/>
+      <g fill="none" stroke="#2a0f07" stroke-width="4">
+        <path d="M356 546 Q 500 518 664 526"/>
+        <path d="M356 578 Q 500 552 666 560"/>
+        <path d="M356 610 Q 500 586 668 594"/>
+        <path d="M356 642 Q 500 620 670 628"/>
+      </g>
+      <g fill="none" stroke="#b5583a" stroke-width="2">
+        <path d="M358 552 Q 500 525 664 532"/>
+        <path d="M358 584 Q 500 559 666 566"/>
+        <path d="M358 616 Q 500 593 668 600"/>
+      </g>
+      <path d="M672 498 L 918 470 L 928 658 L 676 658 Z" fill="#8a3822" stroke="#111" stroke-width="5"/>
+      <g clip-path="url(#windowClip)">
+        <rect x="700" y="490" width="210" height="180" fill="#6f8fa3"/>
+        <g transform="translate(850 585) scale(1.3)" fill="#5fd23a"><use href="#crew"/></g>
+        <g transform="translate(752 625) scale(1.2)" fill="#f07d1a"><use href="#crew"/></g>
+        <g transform="translate(838 650) scale(1.1)" fill="#38e2dd"><use href="#crew"/></g>
+        <rect x="700" y="490" width="210" height="180" fill="#cfe6f5" opacity=".35"/>
+        <path d="M860 505 L 820 658 M880 505 L 845 658" stroke="#fff" stroke-width="5" opacity=".55"/>
+      </g>
+      <path d="M712 516 L 892 500 L 898 658 L 716 658 Z" fill="none" stroke="#111" stroke-width="4"/>
+    </g>
+    <g clip-path="url(#walletClip)">
+      <rect x="340" y="460" width="600" height="200" filter="url(#grainDark)" opacity=".55"/>
+      <rect x="340" y="460" width="600" height="200" filter="url(#grainLight)" opacity=".5"/>
+    </g>
+  </g>
+
+  <g id="reader">
+    <rect x="343" y="62" width="594" height="195" fill="url(#metal)"/>
+    <path d="M352 70 H928 V236 H352 Z" fill="url(#metalFace)"/>
+    <path d="M352 236 H928 L937 255 H343 Z" fill="#8f8f8f"/>
+    <path d="M928 70 L937 62 V255 L928 236 Z" fill="#a3a3a3"/>
+    <rect x="343" y="62" width="594" height="195" fill="none" stroke="#0d0d0d" stroke-width="5"/>
+
+    <rect x="386" y="74" width="510" height="52" fill="#0d0d0d"/>
+    <rect x="391" y="79" width="500" height="42" fill="#1f4a2b" stroke="#3c6b47" stroke-width="1.5"/>
+    <text id="lcd" x="400" y="111" font-family="'Share Tech Mono', 'Courier New', monospace" font-size="30" fill="#cdf6cd" letter-spacing="1">PLEASE INSERT CARD</text>
+
+    <g filter="url(#rough)">
+      <path d="M363 124 C 380 138, 386 146, 386 160 L 386 198 Q 386 214 404 214 L 590 214 L 572 198 L 694 238 L 404 238 Q 362 238 362 200 Z" fill="#111"/>
+      <path d="M372 140 L 372 196 Q 372 226 402 226" fill="none" stroke="#e9e9e9" stroke-width="2" opacity=".6"/>
+      <path d="M598 198 L 690 232 M612 192 L 702 234 M626 188 L 712 238" stroke="#111" stroke-width="2.2"/>
+    </g>
+
+    <g transform="translate(850 219)">
+      <circle r="20" fill="#111"/>
+      <circle r="16" id="led-red" fill="#a51717"/>
+      <ellipse cx="-5" cy="-6" rx="6" ry="4" fill="#fff" opacity=".45"/>
+    </g>
+    <g transform="translate(899 219)">
+      <circle r="20" fill="#111"/>
+      <circle r="16" id="led-green" fill="#17703a"/>
+      <ellipse cx="-5" cy="-6" rx="6" ry="4" fill="#fff" opacity=".45"/>
+    </g>
+  </g>
+</svg>
+
+<div id="done">
+  <div class="done-title">Task Completed!</div>
+  <div class="done-flag" id="flag"></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

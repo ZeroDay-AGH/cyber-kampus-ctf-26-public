@@ -1,0 +1,4 @@
+# TTYs from which root may log in. Console and product-adjacent ports.
+ttyAMA0
+ttyS0
+console

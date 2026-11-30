@@ -1,0 +1,91 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# Copy this folder's kona.yaml + src/ + challenge/ to
+#   challenges/honeywell/broken-trust/  in the infra repo and run:
+#   ./sync.sh --only honeywell/broken-trust
+#
+# instanced-tcp: each connection boots a fresh AERO-RELAY-02 firmware under
+# QEMU (qemu-system-arm, mps2-an385 / Cortex-M3) behind a hex-line TCP bridge.
+# Players connect over TLS, drive the LTCP protocol, and the bridge returns the
+# flag on the same connection after a successful Blackbox Archive Export. The
+# flag is baked static into the image (src/flag.txt); the bridge reads it at
+# start via FLAG_FILE and the platform never injects it.
+#
+# The download (challenge/) is the stripped firmware + ground-station client
+# for offline analysis and local practice; it carries no flag.
+
+challenges:
+  - overrideId: broken-trust
+    category: honeywell
+    name: Broken Trust
+    tags:
+      - map:rea-manifolds
+    author: Honeywell
+    description: |
+      You have ordinary operator access to a captured **AERO-RELAY-02** relay
+      module. Every device command is documented -- the catch is that the
+      scored artifact lives behind a **Blackbox Archive Export** the operator
+      role is never allowed to run.
+
+      The device speaks **LTCP**, a small binary telecommand protocol. Its
+      session and authorization logic is a state machine: opening a session,
+      beginning a SERVICE authentication, suspending and resuming. Somewhere in
+      that sequence the device trusts a state it should not. Find the logic
+      flaw that leaves you holding the SERVICE role with authentication still
+      "in progress", then drive the export.
+
+      Each connection boots a fresh firmware instance under QEMU (Arm
+      Cortex-M3, `mps2-an385`). The exported archive is 192 bytes and contains
+      no flag; once the export succeeds the bridge returns the flag on the same
+      connection.
+
+      The download is the stripped firmware (`chall`, QEMU `mps2-an385`) plus a
+      ground-station console for local practice; it contains no flag.
+
+      The live endpoint is TLS-wrapped. Connect with
+      `ncat --ssl <host> <port>` or
+      `openssl s_client -quiet -connect <host>:<port>` and speak LTCP as hex
+      lines over it, or point the ground station at a local TLS tunnel.
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: broken-trust       # never change after launch
+      timeoutMilliseconds: 1800000               # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-broken-trust:latest
+            networks:
+              - internal
+            expose:
+              - '7332'
+            read_only: true
+            tmpfs:
+              /tmp: rw,size=64m
+            mem_limit: 1024m
+            cpus: 1.0
+            pids_limit: 512
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: broken-trust
+          containerName: app
+          containerPort: 7332
+          title: Connect to the relay bridge
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-broken-trust
+      tag: latest
+      registryName: instancer

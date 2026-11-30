@@ -1,0 +1,51 @@
+challenges:
+  - overrideId: card-swipe
+    category: web
+    name: '[Baby] Card Swipe'
+    author: neve
+    description: |
+      Every crewmate has to swipe their card. Somehow nobody gets it right the first time.
+
+      The reader is very picky. Remember to keep a steady pace.
+    tags:
+      - map:adm-swipe
+    flags:
+      rctf:
+        # must match src/flag.txt (the app reads the flag from that file, baked into the image)
+        file: src/flag.txt
+    scoring:
+      initialValue: 100
+      minimumValue: 50
+    instancerConfig:
+      challengeIntegrationId: card-swipe     # never change after launch
+      timeoutMilliseconds: 900000     # 15 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-card-swipe:latest
+            networks:
+              - internal
+            expose:
+              - '5000'
+            tmpfs:
+              /tmp: rw,size=16m     # gunicorn worker heartbeat files; root fs is read-only
+            mem_limit: 256m         # 4 gunicorn workers
+            cpus: 0.5
+            pids_limit: 128         # master + 4 workers x 8 threads
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: card-swipe
+          containerName: app
+          containerPort: 5000
+          title: Open instance
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-card-swipe
+      tag: latest
+      registryName: instancer

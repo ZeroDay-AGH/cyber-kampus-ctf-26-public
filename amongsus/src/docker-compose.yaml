@@ -1,0 +1,23 @@
+services:
+  amongsus:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: amongsus:latest
+    container_name: amongsus
+    ports:
+      - "3000:3000"
+    environment:
+      # Real flag is injected at deploy time (kona.yaml / FLAG env). Left unset
+      # it passes through blank, so the server falls back to src/app/flag.txt.
+      # No real flag lives in this file, so the player-facing source is clean.
+      - FLAG=${FLAG:-}
+      - BOT_LOOK_MS=6000
+      # Cap on concurrent headless browser contexts. Bounds the RAM spike when
+      # many meetings fire at once (~400MiB + N*~80MiB). Lower it on small hosts.
+      - BOT_MAX_CONTEXTS=8
+    restart: unless-stopped
+    # headless chromium is happier with a bit more shared memory
+    shm_size: "512mb"
+    security_opt:
+      - seccomp=unconfined

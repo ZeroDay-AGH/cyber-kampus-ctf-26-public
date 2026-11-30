@@ -1,0 +1,191 @@
+/* SkeldHub theme ("Skeld hull"): Gitea Dark with a slight navy tint, crewmate-cyan
+   accent, a thin hazard stripe under the navbar and stars on the landing/sign-in pages.
+   Only colours and small decorations: no layout changes, nothing hidden. */
+@import url("./skeld-gitea-dark-base.css");
+
+gitea-theme-meta-info {
+  --theme-display-name: "The Skeld";
+  --theme-color-scheme: "dark";
+}
+
+@font-face {
+  font-family: "Varela Round";
+  src: url("../fonts/VarelaRound-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --skeld-red: #d42f3c;
+  --skeld-red-hover: #e2434f;
+  --skeld-yellow: #f5d547;
+  --skeld-visor: #9fd6e8;
+
+  /* accent: crewmate cyan */
+  --color-primary: #38c9d8;
+  --color-primary-contrast: #0b1014;
+  --color-primary-dark-1: #4ccedc;
+  --color-primary-dark-2: #60d4e0;
+  --color-primary-dark-3: #74d9e4;
+  --color-primary-dark-4: #88dfe8;
+  --color-primary-dark-5: #afe9ef;
+  --color-primary-dark-6: #d7f4f7;
+  --color-primary-dark-7: #f5fcfd;
+  --color-primary-light-1: #31b1be;
+  --color-primary-light-2: #2b99a4;
+  --color-primary-light-3: #24818a;
+  --color-primary-light-4: #1d6970;
+  --color-primary-light-5: #14484e;
+  --color-primary-light-6: #0b282b;
+  --color-primary-light-7: #041011;
+  --color-primary-alpha-10: #38c9d81a;
+  --color-primary-alpha-20: #38c9d833;
+  --color-primary-alpha-30: #38c9d84c;
+  --color-primary-alpha-40: #38c9d866;
+  --color-primary-alpha-50: #38c9d880;
+  --color-primary-alpha-60: #38c9d899;
+  --color-primary-alpha-70: #38c9d8b2;
+  --color-primary-alpha-80: #38c9d8cc;
+  --color-primary-alpha-90: #38c9d8e6;
+  --color-primary-hover: var(--color-primary-dark-1);
+  --color-primary-active: var(--color-primary-dark-2);
+
+  /* surfaces: halfway between Gitea Dark grey and navy, a touch darker */
+  --color-body: #16181d;
+  --color-box-header: #171a20;
+  --color-box-body: #13161c;
+  --color-box-body-highlight: #1b1e27;
+  --color-menu: #15181f;
+  --color-card: #15181f;
+  --color-button: #161a21;
+  --color-input-background: #14171d;
+  --color-secondary: #313642;
+  --color-secondary-bg: #252a33;
+  --color-light-border: #dde3ee24;
+  --color-timeline: #2e333e;
+  --color-nav-bg: #111419;
+  --color-footer: #111419;
+  --color-console-bg: #111318;
+}
+
+/* Navbar: thin hazard stripe underneath */
+#navbar {
+  border-bottom: 0;
+  position: relative;
+}
+#navbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: repeating-linear-gradient(-45deg, var(--skeld-yellow) 0 10px, #111419 10px 20px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Wordmark next to the navbar logo */
+#navbar-logo::after {
+  content: "SkeldHub";
+  margin-left: 8px;
+  font-family: "Varela Round", var(--fonts-proportional);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  letter-spacing: 0.01em;
+}
+
+/* Stars only on the landing and sign-in pages */
+body:has(.page-content.home),
+body:has(.page-content.signin) {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #ffffffaa 50%, transparent 51%),
+    radial-gradient(1px 1px at 140px 80px, #ffffff77 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90px 160px, #9fd6e899 50%, transparent 51%),
+    radial-gradient(1px 1px at 200px 220px, #ffffff55 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 260px 40px, #f5d54766 50%, transparent 51%);
+  background-size: 300px 260px;
+  background-attachment: fixed;
+}
+
+/* "New Issue" = Emergency button: same size/shape as any Gitea button, just red */
+.ui.primary.button.issue-list-new,
+a.ui.primary.button[href$="/issues/new"] {
+  background: var(--skeld-red);
+  color: #fff;
+}
+.ui.primary.button.issue-list-new:hover,
+a.ui.primary.button[href$="/issues/new"]:hover {
+  background: var(--skeld-red-hover);
+}
+.ui.primary.button.issue-list-new::before,
+a.ui.primary.button[href$="/issues/new"]::before {
+  content: "\26A0\FE0E";
+  margin-right: 6px;
+}
+
+/* Landing page: logo, name, sign in */
+.skeld-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 96px 16px 64px;
+}
+.skeld-hero img {
+  animation: skeld-float 6s ease-in-out infinite;
+}
+.skeld-wordmark {
+  margin: 0;
+  font-family: "Varela Round", var(--fonts-proportional);
+  font-size: 3.4rem;
+  font-weight: 600;
+  color: var(--color-text-dark);
+}
+.skeld-wordmark span {
+  color: var(--color-primary);
+}
+.page-content.home a.skeld-register {
+  font-size: 14px;
+  color: var(--color-text-light-2);
+}
+.page-content.home a.skeld-register:hover {
+  color: var(--color-primary);
+}
+@keyframes skeld-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+
+/* 404: ejected crewmate drifting through space */
+.skeld-ejected-space {
+  position: relative;
+  height: 110px;
+  margin: 8px auto 4px;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+}
+.skeld-ejected-space img {
+  position: absolute;
+  top: 18px;
+  left: calc(50% - 36px);
+  transform: translateX(-150px) rotate(-20deg);
+  animation: skeld-drift 10s ease-in-out infinite alternate;
+}
+@keyframes skeld-drift {
+  from { transform: translateX(-150px) rotate(-20deg); }
+  to { transform: translateX(150px) rotate(340deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeld-hero img,
+  .skeld-ejected-space img { animation: none; }
+}
+
+/* Footer text (CSS only, so the footer template stays stock) */
+.page-footer .left-links::before {
+  content: "MIRA HQ \00B7  The Skeld";
+  color: var(--color-text-light-2);
+  font-size: 12px;
+}

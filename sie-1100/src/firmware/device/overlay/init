@@ -1,0 +1,27 @@
+#!/bin/busybox sh
+#
+# Simulated serial peer firmware for the SIE-1100 lab setup.
+#
+# The device powers on, announces itself on the wire, and then pushes
+# telemetry frames toward the converter until power-off. It has no
+# network interface and no management surface; the converter reaches it
+# only through the serial link.
+#
+
+/bin/busybox mount -t devtmpfs devtmpfs /dev 2>/dev/null
+/bin/busybox mkdir -p /dev/pts
+/bin/busybox mount -t devpts devpts /dev/pts 2>/dev/null
+/bin/busybox hostname peer-1100
+
+echo "SIE-1100 peer firmware 1.2.1"
+echo "boot: uart ok, link mode RS-232, buffers 1024/1024"
+echo "boot: starting telemetry"
+
+seq=0
+while true; do
+    seq=$((seq + 1))
+    temp=$(awk -v s=$seq 'BEGIN{ printf "%.1f", 20.5 + 2.5*sin(s/9) }')
+    hum=$(awk -v s=$seq 'BEGIN{ printf "%.1f", 47.0 + 6.0*cos(s/7) }')
+    printf '$SIE,T,%s,H,%s,SEQ,%05d*00\r\n' "$temp" "$hum" "$seq"
+    sleep 1
+done

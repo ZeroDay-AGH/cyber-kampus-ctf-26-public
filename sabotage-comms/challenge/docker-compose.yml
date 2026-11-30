@@ -1,0 +1,23 @@
+# Local run of the comms console (mirrors how the instancer runs it).
+#
+#   docker compose up --build        # -> http://localhost:8080
+#
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    read_only: false
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - SETPCAP
+    security_opt:
+      # ASLR off (setarch -R) needs a relaxed seccomp profile; the default one
+      # blocks the personality call. no-new-privileges is intentionally unset.
+      - seccomp=unconfined
+    mem_limit: 512m
+    cpus: 0.75
+    pids_limit: 256

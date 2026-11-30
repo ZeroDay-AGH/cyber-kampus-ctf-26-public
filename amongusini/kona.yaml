@@ -1,0 +1,53 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# instanced-web: each instance runs the Node game server (src/, a small ws + static server).
+# The whole game -- rendering, physics, collision -- runs in the browser; the server only validates
+# movement and sends events. The intended bug: movement is validated at the step ENDPOINTS only, never
+# the swept path, so a doctored outgoing `pos` hops a thin wall into the sealed room. The flag is baked
+# static into the image (src/flag.txt -> /flag.txt, outside the web root); the platform never injects it.
+
+challenges:
+  - overrideId: amongusini
+    category: misc
+    name: '[Easy] amongusini'
+    author: cyberkampus
+    description: |
+      What is in the box ?
+    tags:
+      - map:sab-reactor
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: amongusini   # never change after launch
+      timeoutMilliseconds: 1800000         # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-amongusini:latest
+            networks:
+              - internal
+            expose:
+              - '8080'
+            mem_limit: 192m
+            cpus: 0.5
+            pids_limit: 64
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: amongusini
+          containerName: app
+          containerPort: 8080
+          title: Open game
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-amongusini
+      tag: latest
+      registryName: instancer

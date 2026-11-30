@@ -1,0 +1,10 @@
+:root { color-scheme:dark; background:#161616; color:#f2e9dc; font:16px/1.5 monospace }
+* { box-sizing:border-box }body { margin:0; padding:48px 16px }main { max-width:640px; margin:0 auto }
+.screen { border:8px solid #f2e9dc; background:#30204d; padding:20px; min-height:240px }
+label { display:block }input { display:block; width:100%; margin-top:8px; padding:4px 6px; border:0; border-bottom:2px solid #ad9abf; outline:none; border-radius:0; background:#241838; color:inherit; font:inherit; text-transform:uppercase; caret-color:#f2e9dc }
+input:focus { border-bottom-color:#f2e9dc }input[readonly] { opacity:.7 }
+.progress { margin-top:16px; color:#ad9abf; font-size:12px; min-height:1.5em }
+.status { margin-top:24px }.status::after { content:"" }pre { font:inherit; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; user-select:all }
+.registers { display:grid; grid-template-columns:repeat(8,1fr); border:1px solid #786e83; margin-top:10px; font-size:12px;text-align:center }.registers span { border-right:1px solid #786e83; padding:5px 2px }.registers span:last-child { border:0 }.registers span::before { content:attr(data-reg);display:block;color:#ad9abf }.registers span::after { counter-reset:value var(--value);content:counter(value,hex) }
+@counter-style hex { system:numeric;symbols:"0" "1" "2" "3" "4" "5" "6" "7" "8" "9" "A" "B" "C" "D" "E" "F";pad:4 "0" }
+@media(max-width:480px) { body { padding:20px 8px }.screen { padding:14px;border-width:5px;min-height:200px }.registers { font-size:10px } }

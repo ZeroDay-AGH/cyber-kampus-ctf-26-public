@@ -1,0 +1,27 @@
+name: Comms triage
+
+on:
+  issues:
+    types: [opened]
+
+concurrency:
+  group: triage
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    runs-on: skeld
+    steps:
+      - name: Parse report
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          echo "$BODY" > report.txt
+          ROOM=$(cat report.txt | grep "Room:" | cut -d " " -f2)
+          echo "ROOM=$ROOM" >> "$GITHUB_ENV"
+
+      - name: Dispatch crew
+        env:
+          FLAG: ${{ secrets.FLAG }}
+        run: |
+          bash -c 'echo "Crew dispatched to $ROOM."'

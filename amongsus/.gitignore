@@ -1,0 +1,4 @@
+src/app/node_modules/
+src/app/data/uploads/*
+!src/app/data/uploads/.gitkeep
+*.log

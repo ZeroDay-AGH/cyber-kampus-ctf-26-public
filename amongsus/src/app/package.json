@@ -1,0 +1,16 @@
+{
+  "name": "amongsus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AmongSus — stored-XSS social deduction CTF challenge",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "puppeteer": "23.11.1"
+  }
+}

@@ -1,0 +1,232 @@
+site:
+  language: pl
+  title: "emergency link"
+  description: "Ktoś sabotuje statek. Znajdź impostora, zanim będzie za późno."
+  keywords:
+    - among us
+    - impostor
+    - crewmate
+    - emergency meeting
+  canonical_url: "https://example.com"
+  theme_color: "#c51111"
+  favicon: "images/intro.jpg"
+  social_image: "images/intro.jpg"
+
+landing:
+  eyebrow: "SKELD SECURITY TERMINAL"
+  heading: "Wykryto impostora!"
+  subheading: "Naciśnij 3 razy spację, aby zwołać emergency meeting."
+  hint: "albo kliknij przycisk"
+  intro_image: "images/button.png"
+  intro_alt: "Wielki czerwony przycisk"
+  button_label: "EMERGENCY MEETING"
+  footer: "Podejrzany sygnał"
+  noscript: "nie ma spotkania bez javascriptu"
+
+messages:
+  activation_speech: "To było sus."
+  unload_speech: "Nie opuszczaj statku! spryciarzu nie uciekniesz"
+  logout_template: "Sabotaż połączenia: {name}..."
+  clipboard_read_template: "Schowek statku zawiera: '{data}'"
+  protocol_handler_name: "Among Us Emergency Terminal"
+  credential_user_name: "red@skeld.local"
+  credential_user_display_name: "Red Crewmate"
+
+ascii_art:
+  - |-
+      ඞ ඞ ඞ ඞ ඞ ඞ ඞ
+      ඞ              ඞ
+      ඞ ඞ ඞ ඞ ඞ ඞ ඞ
+  - |-
+      ______
+      /  __  \
+      /  /  \  \
+      |  |____|  |
+      |   RED    |
+      |  |    |  |
+      |__|    |__|
+  - |-
+      ╔══════════════════╗
+      ║ EMERGENCY MEETING║
+      ║   WHO IS SUS?    ║
+      ╚══════════════════╝
+
+phrases:
+  - "Red is sus."
+  - "Emergency meeting!"
+  - "Kta to jakie zadania zrobiles w tej undzie"
+  - "Widziałem jak czerwony wchodził do venta."
+  - "sugoma"
+  - "sam klamiesz widzialem cie"
+
+searches:
+  - "amnogus"
+  - "mnomgus"
+  - "sugoma"
+  - "amongus drip"
+  - "sussy baka"
+
+# Natywne integracje "otwórz w aplikacji" — schematy URL, które system operacyjny
+# próbuje otworzyć w zainstalowanych aplikacjach (pojawi się prompt "Otworzyć X?").
+app_launchers:
+  - "vscode://"
+  - "vscode-insiders://"
+  - "msteams://"
+  - "slack://open"
+  - "zoommtg://zoom.us/join"
+  - "spotify://"
+  - "steam://open/main"
+  - "discord://"
+  - "skype://"
+  - "whatsapp://"
+  - "tg://"
+  - "obsidian://"
+
+clipboard_spam:
+  text: "ඞඞඞඞඞඞඞඞඞඞඞඞඞඞඞ"
+  repeats: 1200
+
+activation:
+  space_presses: 3
+  click_selector: "#emergency-button, #intro-image"
+
+chat:
+  endpoint: "/api/messages"
+  room: "emergency"
+
+assets:
+  images_dir: "images"
+  videos_dir: "videos"
+  music_dir: "music"
+  random_sounds_dir: "random_sounds"
+  image_extensions: [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"]
+  video_extensions: [".mp4", ".webm", ".mov", ".ogg"]
+  audio_extensions: [".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac"]
+
+audio:
+  music_volume: 0.65
+  video_volume: 1.0
+  random_sound_volume: 1.0
+  random_sound_interval_ms: 3000
+  allow_overlapping_sounds: true
+
+downloads:
+  enabled: true
+  source: "images"
+  include: ["**/*"]
+
+features:
+  background_music: true
+  main_video: true
+  random_sounds: true
+  fetch_messages: true
+  auto_child_windows: true
+  respawn_windows: true
+  shake_window: true
+  animated_title: true
+  desktop_notifications: true
+  open_apps: true
+  add_passkey: true
+  popup_windows: true
+  moving_windows: true
+  file_downloads: true
+  speech: true
+  vibration: true
+  picture_in_picture: true
+  theremin: false
+  alerts_and_printing: true
+  fullscreen: true
+  pointer_lock: true
+  animated_url: true
+  rainbow_theme_color: true
+  hide_cursor: true
+  history_trap: true
+  confirm_page_unload: true
+  block_shortcuts: true
+  protocol_handlers: true
+  search_window: true
+  permission_prompts: true
+  clipboard_spam: true
+  clipboard_read: true
+  super_logout: true
+  takeover_referrer: true
+
+limits:
+  max_popup_windows: 12
+  alert_interval_ms: 30000
+  alert_art_repeats: 80
+  popup_width: 480
+  popup_height: 300
+  popup_velocity: 18
+  popup_tick_ms: 22
+  screen_margin: 10
+  auto_child_window_count: 2
+  child_window_scale: 0.13
+  respawn_check_ms: 600
+  shake_amount: 14
+  shake_tick_ms: 60
+  title_tick_ms: 220
+  notification_interval_ms: 4000
+  app_launch_stagger_ms: 700
+  app_launch_initial_delay_ms: 1500
+
+protocols:
+  - bitcoin
+  - geo
+  - im
+  - irc
+  - ircs
+  - magnet
+  - mailto
+  - mms
+  - news
+  - nntp
+  - sip
+  - sms
+  - smsto
+  - ssh
+  - tel
+  - urn
+  - webcal
+  - xmpp
+
+logout_sites:
+  Discord: {method: POST, url: "https://discord.com/api/v9/auth/logout", params: {provider: null, voip_provider: null}}
+  Amazon: {method: GET, url: "https://www.amazon.com/gp/flex/sign-out.html?action=sign-out"}
+  DeviantART: {method: POST, url: "https://www.deviantart.com/users/logout"}
+  Dropbox: {method: GET, url: "https://www.dropbox.com/logout"}
+  eBay: {method: GET, url: "https://signin.ebay.com/ws/eBayISAPI.dll?SignIn"}
+  GitHub: {method: GET, url: "https://github.com/logout"}
+  GMail: {method: GET, url: "https://mail.google.com/mail/?logout"}
+  Google: {method: GET, url: "https://www.google.com/accounts/Logout"}
+  Hulu: {method: GET, url: "https://secure.hulu.com/logout"}
+  Netflix: {method: GET, url: "https://www.netflix.com/Logout"}
+  Skype: {method: GET, url: "https://secure.skype.com/account/logout"}
+  SoundCloud: {method: GET, url: "https://soundcloud.com/logout"}
+  Steam Community: {method: GET, url: "https://steamcommunity.com/?action=doLogout"}
+  Steam Store: {method: GET, url: "https://store.steampowered.com/logout/"}
+  Wikipedia: {method: GET, url: "https://en.wikipedia.org/w/index.php?title=Special:UserLogout"}
+  Windows Live: {method: GET, url: "https://login.live.com/logout.srf"}
+  Wordpress: {method: GET, url: "https://wordpress.com/wp-login.php?action=logout"}
+  Yahoo: {method: GET, url: "https://login.yahoo.com/config/login?.src=fpctx&logout=1&.direct=1&.done=https://www.yahoo.com/"}
+  YouTube: {method: POST, url: "https://www.youtube.com", params: {action_logout: "1"}}
+  Vimeo: {method: GET, url: "https://vimeo.com/log_out"}
+  Tumblr: {method: GET, url: "https://www.tumblr.com/logout"}
+  Allegro: {method: GET, url: "https://allegro.pl/wyloguj?origin_url=/"}
+  OnetMail: {method: GET, url: "https://authorisation.grupaonet.pl/logout.html?state=logout&client_id=poczta.onet.pl.front.onetapi.pl"}
+  InteriaMail: {method: GET, url: "https://poczta.interia.pl/logowanie/sso/logout"}
+  OLX: {method: GET, url: "https://www.olx.pl/account/logout"}
+  Roblox: {method: POST, url: "https://auth.roblox.com/v2/logout"}
+  ChatGPT: {method: GET, url: "https://chatgpt.com/auth/logout"}
+  Guilded: {method: POST, url: "https://www.guilded.gg/api/logout"}
+  LinkedIn: {method: GET, url: "https://www.linkedin.com/m/logout/"}
+  Pinterest: {method: GET, url: "https://www.pinterest.com/logout/"}
+  Reddit: {method: GET, url: "https://www.reddit.com/logout"}
+  Spotify: {method: GET, url: "https://www.spotify.com/logout/"}
+  Microsoft: {method: GET, url: "https://login.microsoftonline.com/common/oauth2/logout"}
+  Instagram: {method: GET, url: "https://www.instagram.com/accounts/logout/"}
+  Trello: {method: GET, url: "https://trello.com/logout"}
+  Baidu: {method: GET, url: "https://passport.baidu.com/?logout"}
+  VK: {method: GET, url: "https://vk.com/exit"}
+  StackOverflow: {method: GET, url: "https://stackoverflow.com/users/logout"}
+  Asana: {method: POST, url: "https://app.asana.com/app/asana/-/logout"}

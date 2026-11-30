@@ -1,0 +1,88 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# Copy this folder's kona.yaml + src/ + challenge/ to
+#   challenges/honeywell/memory-breach/  in the infra repo and run:
+#   ./sync.sh --only honeywell/memory-breach
+#
+# instanced-tcp: each connection boots a fresh AERO-CORE-03 flight-computer
+# firmware under QEMU (qemu-system-arm, mps2-an385 / Cortex-M3) behind a
+# hex-line TCP bridge. Players connect over TLS, drive the LTCP protocol, and
+# the bridge returns the flag on the same connection once the Ed25519-protected
+# self-destruct (SCUTTLE) sequence runs. The flag is baked static into the
+# image (src/flag.txt); the bridge reads it at start via FLAG_FILE and the
+# platform never injects it.
+#
+# The download (challenge/) is the stripped firmware + ground-station client
+# for offline analysis and local practice; it carries no flag.
+
+challenges:
+  - overrideId: memory-breach
+    category: honeywell
+    name: Memory Breach
+    tags:
+      - map:le-fuel
+    author: Honeywell
+    description: |
+      **AERO-CORE-03** is a satellite flight computer. Its self-destruct
+      (SCUTTLE) is gated behind an **Ed25519** Ground-Segment signature you do
+      not have, so the authorized path is closed. You will have to reach the
+      termination routine another way.
+
+      The device speaks **LTCP**, a small binary telecommand protocol. Analyze
+      the firmware (QEMU `mps2-an385`, Arm Cortex-M3; debug with GDB, import
+      into Ghidra), find the memory-safety flaw in mission-profile handling, and
+      redirect execution into the self-destruct routine. When the core reports
+      termination the bridge returns the flag on the same connection.
+
+      Each connection boots a fresh firmware instance. The download is the
+      stripped firmware (`chall`) plus a ground-station console for local
+      practice; it contains no flag, and the signing key is not needed and not
+      provided.
+
+      The live endpoint is TLS-wrapped. Connect with
+      `ncat --ssl <host> <port>` or
+      `openssl s_client -quiet -connect <host>:<port>` and speak LTCP as hex
+      lines over it, or point the ground station at a local TLS tunnel.
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: memory-breach      # never change after launch
+      timeoutMilliseconds: 1800000               # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-memory-breach:latest
+            networks:
+              - internal
+            expose:
+              - '7333'
+            read_only: true
+            tmpfs:
+              /tmp: rw,size=64m
+            mem_limit: 1024m
+            cpus: 1.0
+            pids_limit: 512
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: memory-breach
+          containerName: app
+          containerPort: 7333
+          title: Connect to the flight-computer bridge
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-memory-breach
+      tag: latest
+      registryName: instancer

@@ -1,0 +1,20 @@
+challenges:
+  - overrideId: reactor-hacking
+    category: rev
+    name: '[Baby] Reactor hacking'
+    author: Plaszel
+    description: |
+      Hurry, crewmate! We need to start the reactor, however... it seems we need admin access to do it. Luckily, we can access the program used for authentication.
+    tags:
+      - map:rea-start
+    flags:
+      rctf: 'zeroday{adm1n_c0ntr0ls_th3_r34ct0r}'
+    scoring:
+      initialValue: 100
+      minimumValue: 50
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf: 'zeroday{adm1n_c0ntr0ls_th3_r34ct0r}'     # or  file: src/flag.txt

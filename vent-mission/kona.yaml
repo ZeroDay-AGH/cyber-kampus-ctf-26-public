@@ -1,0 +1,54 @@
+# Konata challenge definition for the CyberKampus 2026 rCTF stack.
+# instanced-web: each instance runs the Node game server (src/). Rendering/physics run in the browser;
+# the server is authoritative (budgeted movement on the map physics, ray-checked shots, telegraphed bot
+# wind-ups) and the transport is hardened -- server->client snapshots are binary (XOR keystream) and
+# client->server pos/shoot are signed (rising seq + MAC), the per-session key arriving in the plain
+# `init`. By hand the gauntlet is lethal; the intended solve is a small aimbot. The flag is baked static
+# into the image (src/flag.txt -> /flag.txt, outside the web root); the platform never injects it.
+
+challenges:
+  - overrideId: vent-mission
+    category: misc
+    name: '[Hard] Vent Mission'
+    author: cyberkampus
+    description: |
+      Cross the map and reach the beacon alive. Good luck.
+    tags:
+      - map:vent-cafeteria
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: vent-mission   # never change after launch
+      timeoutMilliseconds: 1800000           # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-vent-mission:latest
+            networks:
+              - internal
+            expose:
+              - '8080'
+            mem_limit: 192m
+            cpus: 0.5
+            pids_limit: 64
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: https
+          hostPrefix: vent-mission
+          containerName: app
+          containerPort: 8080
+          title: Open game
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-vent-mission
+      tag: latest
+      registryName: instancer

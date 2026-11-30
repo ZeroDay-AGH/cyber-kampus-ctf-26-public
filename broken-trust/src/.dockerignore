@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!.dockerignore
+!bridge/
+!bridge/app/
+!bridge/app/*.py
+!chall
+!flag.txt

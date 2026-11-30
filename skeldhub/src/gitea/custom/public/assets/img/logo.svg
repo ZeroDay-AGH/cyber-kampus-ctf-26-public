@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="128" height="128">
+  <title>SkeldHub</title>
+  <defs>
+    <path id="body" d="M19 28c0-11 6-17 14-17s14 6 14 18v22c0 3-2 5-5 5h-4c-2 0-4-2-4-5v-3h-3v3c0 3-2 5-4 5h-3c-3 0-5-2-5-5z"/><rect id="pack" x="11" y="26" width="10" height="20" rx="4"/><rect id="visor" x="28" y="19" width="23" height="13" rx="6.5"/>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowc" filterUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <feGaussianBlur stdDeviation="1.4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <circle cx="180" cy="180" r="168" fill="#0d111a"/>
+  <circle cx="180" cy="180" r="166" fill="none" stroke="#38e1f0" stroke-width="6" filter="url(#glow)" opacity="0.9"/>
+  <g transform="translate(180 184) scale(4.3) translate(-31 -34)" stroke-linejoin="round" stroke-linecap="round"><g filter="url(#glowc)" fill="#38e1f0" stroke="#38e1f0" stroke-width="5.6"><use href="#pack"/><use href="#body"/></g><g fill="#0d111a" stroke="#0d111a" stroke-width="2.2"><use href="#pack"/><use href="#body"/></g><g filter="url(#glowc)" fill="#38e1f0" stroke="#38e1f0" stroke-width="5.6"><use href="#visor"/></g><g fill="#0d111a" stroke="#0d111a" stroke-width="2.2"><use href="#visor"/></g></g>
+</svg>

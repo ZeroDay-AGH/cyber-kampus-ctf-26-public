@@ -1,0 +1,21 @@
+challenges:
+  - overrideId: file-download
+    category: forensics
+    name: '[Baby] File download'
+    author: Plaszel
+    description: |
+      It seems someone made a mistake while uploading the files and accidentally uploaded something that shouldn't be there. Could you find it?
+    tags:
+      - map:wep-download
+    flags:
+      rctf: 'zeroday{g1t_h1st0ry_n3v3r_f0rg3ts}'
+    scoring:
+      initialValue: 100
+      minimumValue: 50
+    attachments:
+      # the handout is a git repository: release/file-download.zip keeps its .git/
+      # history, which kona's own packing of challenge/ would drop
+      preCompressed:
+        - release/file-download.zip
+    flags:
+      rctf: 'zeroday{g1t_h1st0ry_n3v3r_f0rg3ts}'     # or  file: src/flag.txt

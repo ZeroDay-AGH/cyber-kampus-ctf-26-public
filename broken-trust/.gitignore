@@ -1,0 +1,5 @@
+# Generated / build artifacts. The firmware binary (src/chall) is committed
+# because the server image copies it in; these are regenerated locally.
+src/build/
+/release/
+__pycache__/

@@ -1,0 +1,21 @@
+# SkeldHub is a shared Gitea for all players (not instanced): src/docker-compose.yaml
+# runs once on the server (src/README.md), players create accounts at <url>/register.
+challenges:
+  - overrideId: skeldhub
+    category: misc
+    name: '[Medium] SkeldHub'
+    author: neve
+    description: |
+      Every crew report goes through SkeldHub now!
+
+      ---
+
+      Create a new account here to access the challenge: https://skeldhub.ckctf.kliprmimo.com/register
+    tags:
+      - map:com-upload
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100

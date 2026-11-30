@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Electrical</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="reactor.css">
+</head>
+<body class="ship"><main class="rom">
+  <div class="clock"><div class="cpu" data-maintenance="online">
+    <div class="screen">
+      <form>
+        <label for="access-code">INPUT ACCESS CODE</label>
+        <input id="access-code" name="code" type="text" autocomplete="off" spellcheck="false" autofocus aria-label="Access code">
+      </form>
+      <noscript><div class="progress">JAVASCRIPT IS REQUIRED TO RUN THE PANEL</div></noscript>
+      <div class="progress" aria-live="polite"></div>
+      <div class="status" role="status"></div>
+      <pre class="flag" aria-label="Output"></pre>
+    </div>
+    <div class="registers">REGISTER_OUTPUT</div>
+  </div></div>
+</main>
+<script src="panel.js"></script>
+</body>
+</html>

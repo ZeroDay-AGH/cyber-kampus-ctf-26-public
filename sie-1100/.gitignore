@@ -1,0 +1,11 @@
+# Generated handout artifacts (produced by package.py). The appliance image is
+# ~640 MiB and built from src/, so it is not committed; the release zip is
+# content-addressed under release/.
+/release/
+challenge/appliance/appliance.img
+challenge/SHA256SUMS
+
+# Solver scratch: binaries the exploit fetches from the live appliance at
+# run time (writeup/solve.py --work build/solve). Regenerated each run.
+writeup/build/
+__pycache__/

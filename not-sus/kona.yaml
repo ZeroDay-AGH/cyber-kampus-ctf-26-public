@@ -1,0 +1,54 @@
+challenges:
+  - overrideId: not-sus
+    category: pwn
+    name: '[Baby] !sus'
+    author: neve
+    description: |
+      The MedBay scanner checks every crewmate. Impostors aren't supposed to pass... right?
+
+      ---
+
+      Connect with `ncat --ssl <host> 443`, or in pwntools using `remote("<host>", 443, ssl=True)`.
+    tags:
+      - map:med-scan
+    attachments:
+      files:
+        - challenge/
+      stripComponents: 1
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 100
+      minimumValue: 50
+    instancerConfig:
+      challengeIntegrationId: not-sus
+      timeoutMilliseconds: 900000
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-not-sus:latest
+            networks:
+              - internal
+            expose:
+              - '1337'
+            mem_limit: 64m
+            cpus: 0.25
+            pids_limit: 128
+        networks:
+          internal:
+            internal: true
+      expose:
+        - kind: tcp-ssl
+          hostPrefix: not-sus
+          containerName: app
+          containerPort: 1337
+          title: Connect
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-not-sus
+      tag: latest
+      registryName: instancer

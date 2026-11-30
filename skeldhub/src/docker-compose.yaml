@@ -1,0 +1,288 @@
+name: skeldhub
+
+# Shared SkeldHub instance for all players.
+#   proxy     - front door (published port): /register -> crewreg, everything else -> gitea
+#   crewreg   - self-service registration panel (nickname -> account + repo + password)
+#   gitea     - the forge (SQLite), only reachable through proxy
+#   runner    - act_runner; has NO Docker socket, only talks to jobguard
+#   jobguard  - Docker API policy proxy: forces gVisor + limits on every job container
+#   dind      - inner Docker daemon (gVisor default runtime, no network) where the
+#               job containers live; nothing touches the host Docker socket
+# Job containers are created inside dind by jobguard (not listed here) and removed
+# by act_runner when the job ends: `docker compose exec dind docker ps`.
+
+x-hardening: &hardening
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  gitea:
+    <<: *hardening
+    build: ./gitea
+    image: skeldhub-gitea:local
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      GOMEMLIMIT: 384MiB
+      # Runner auto-registration (same value goes to the runner).
+      GITEA_RUNNER_REGISTRATION_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN in .env}
+
+      GITEA____APP_NAME: SkeldHub
+      GITEA__log__LEVEL: Warn
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__database__SQLITE_JOURNAL_MODE: WAL
+
+      GITEA__server__ROOT_URL: ${ROOT_URL:-http://localhost:3000/}
+      GITEA__server__HTTP_PORT: "3000"
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__server__START_SSH_SERVER: "false"
+      GITEA__server__LFS_START_SERVER: "false"
+      GITEA__server__OFFLINE_MODE: "true"
+      GITEA__server__LANDING_PAGE: home
+
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__service__ENABLE_PASSKEY_AUTHENTICATION: "false"
+
+      # --- player isolation ---
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__service__SHOW_REGISTRATION_BUTTON: "false"
+      GITEA__service__REQUIRE_SIGNIN_VIEW: "true"
+      GITEA__service__DEFAULT_USER_VISIBILITY: private
+      GITEA__service__ALLOWED_USER_VISIBILITY_MODES: private
+      GITEA__service__DEFAULT_ORG_VISIBILITY: private
+      GITEA__service__DEFAULT_KEEP_EMAIL_PRIVATE: "true"
+      GITEA__service__DEFAULT_ALLOW_CREATE_ORGANIZATION: "false"
+      GITEA__service__ENABLE_USER_HEATMAP: "false"
+      GITEA__service__ENABLE_TIMETRACKING: "false"
+      GITEA__service__DEFAULT_ENABLE_TIMETRACKING: "false"
+      GITEA__service__ENABLE_NOTIFY_MAIL: "false"
+      GITEA__service_0X2E_explore__REQUIRE_SIGNIN_VIEW: "true"
+      GITEA__service_0X2E_explore__DISABLE_USERS_PAGE: "true"
+      GITEA__service_0X2E_explore__DISABLE_ORGANIZATIONS_PAGE: "true"
+      GITEA__service_0X2E_explore__DISABLE_CODE_PAGE: "true"
+      GITEA__admin__DISABLE_REGULAR_ORG_CREATION: "true"
+      GITEA__admin__DEFAULT_EMAIL_NOTIFICATIONS: disabled
+      GITEA__admin__USER_DISABLED_FEATURES: deletion,manage_ssh_keys,manage_gpg_keys,manage_mfa,change_username,change_full_name
+
+      GITEA__repository__FORCE_PRIVATE: "true"
+      GITEA__repository__MAX_CREATION_LIMIT: "0"
+      GITEA__repository__USER_MAX_CREATION_LIMIT: "0"
+      GITEA__repository__ALLOW_FORK_WITHOUT_MAXIMUM_LIMIT: "false"
+      GITEA__repository__ENABLE_PUSH_CREATE_USER: "false"
+      GITEA__repository__ENABLE_PUSH_CREATE_ORG: "false"
+      GITEA__repository__DISABLE_MIGRATIONS: "true"
+      GITEA__repository__DISABLE_STARS: "true"
+      GITEA__repository__DISABLE_DOWNLOAD_SOURCE_ARCHIVES: "true"
+      GITEA__repository__DEFAULT_REPO_UNITS: repo.code,repo.issues,repo.pulls,repo.actions
+      GITEA__repository__DISABLED_REPO_UNITS: repo.wiki,repo.ext_wiki,repo.ext_issues,repo.projects,repo.packages,repo.releases
+      GITEA__repository_0X2E_upload__ENABLED: "false"
+      GITEA__attachment__ENABLED: "false"
+      GITEA__mirror__ENABLED: "false"
+      GITEA__packages__ENABLED: "false"
+      GITEA__federation__ENABLED: "false"
+      GITEA__openid__ENABLE_OPENID_SIGNIN: "false"
+      GITEA__openid__ENABLE_OPENID_SIGNUP: "false"
+      GITEA__oauth2__ENABLED: "false"
+      GITEA__api__ENABLE_SWAGGER: "false"
+      GITEA__mailer__ENABLED: "false"
+      GITEA__other__SHOW_FOOTER_VERSION: "false"
+      GITEA__other__SHOW_FOOTER_TEMPLATE_LOAD_TIME: "false"
+      GITEA__other__SHOW_FOOTER_POWERED_BY: "false"
+
+      # --- small footprint ---
+      GITEA__indexer__ISSUE_INDEXER_TYPE: db
+      GITEA__indexer__REPO_INDEXER_ENABLED: "false"
+      GITEA__session__PROVIDER: db
+
+      # --- theme ---
+      GITEA__ui__THEMES: skeld
+      GITEA__ui__DEFAULT_THEME: skeld
+      GITEA__ui__SHOW_USER_EMAIL: "false"
+      GITEA__ui_0X2E_meta__AUTHOR: MIRA HQ
+      GITEA__ui_0X2E_meta__DESCRIPTION: SkeldHub - version control for The Skeld
+
+      # --- actions ---
+      GITEA__actions__ENABLED: "true"
+      GITEA__actions__DEFAULT_ACTIONS_URL: self
+      GITEA__actions__ZOMBIE_TASK_TIMEOUT: 2m
+      GITEA__actions__ENDLESS_TASK_TIMEOUT: 10m
+      GITEA__actions__ABANDONED_JOB_TIMEOUT: 15m
+      GITEA__actions__MAX_RERUN_ATTEMPTS: "3"
+      GITEA__actions__LOG_RETENTION_DAYS: "30"
+      GITEA__actions__RUN_RETENTION_DAYS: "30"
+      GITEA__actions__ARTIFACT_RETENTION_DAYS: "1"
+    volumes:
+      - gitea-data:/var/lib/gitea
+      - gitea-config:/etc/gitea
+    tmpfs:
+      - /tmp:size=128m
+    networks:
+      - skeld-core
+    mem_limit: 512m
+    cpus: 2
+    pids_limit: 512
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3000/api/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  proxy:
+    <<: *hardening
+    image: caddy:2.11.7-alpine
+    # the caddy binary carries the file capability cap_net_bind_service; exec fails without it
+    cap_add:
+      - NET_BIND_SERVICE
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro,z
+    tmpfs:
+      - /data:size=8m
+      - /config:size=8m
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-3000}:8080"
+    networks:
+      - skeld-core
+    depends_on:
+      gitea:
+        condition: service_healthy
+    mem_limit: 64m
+    cpus: 1
+    pids_limit: 64
+
+  crewreg:
+    <<: *hardening
+    build:
+      context: .
+      dockerfile: crewreg/Dockerfile
+    image: skeldhub-crewreg:local
+    environment:
+      SKELDHUB_URL: http://gitea:3000
+      ROOT_URL: ${ROOT_URL:-http://localhost:3000/}
+      ADMIN_USER: ${ADMIN_USER:-mira-admin}
+      # admin API token written to .env by ./skeldhub.sh start
+      ADMIN_TOKEN: ${CREWREG_TOKEN:-}
+      MAX_PLAYERS: ${MAX_PLAYERS:-500}
+    networks:
+      - skeld-core
+    depends_on:
+      gitea:
+        condition: service_healthy
+    mem_limit: 64m
+    cpus: 0.5
+    pids_limit: 64
+
+  jobguard:
+    <<: *hardening
+    build: ./jobguard
+    image: skeldhub-jobguard:local
+    # root without capabilities: enough to own-access the root-owned dind socket
+    user: "0:0"
+    environment:
+      JOBGUARD_UPSTREAM: /run/dind/docker.sock
+      JOBGUARD_RUNTIME: ${JOB_RUNTIME:-runsc}
+      JOBGUARD_NETWORK: skeld-jobs
+      JOBGUARD_IMAGES: skeld-job:1
+      JOBGUARD_MEMORY_MB: ${JOB_MEMORY_MB:-256}
+      JOBGUARD_CPUS: ${JOB_CPUS:-0.5}
+      JOBGUARD_PIDS: ${JOB_PIDS:-128}
+      JOBGUARD_TMPFS_BYTES: "67108864"    # 64 MB
+    volumes:
+      - dind-sock:/run/dind
+    networks:
+      - skeld-ctl
+    depends_on:
+      dind:
+        condition: service_healthy
+    mem_limit: 32m
+    cpus: 0.5
+    pids_limit: 64
+
+  runner:
+    <<: *hardening
+    image: gitea/act_runner:0.6.1
+    # fill RUNNER_CAPACITY / JOB_TIMEOUT from .env into the config, then the stock entrypoint
+    entrypoint:
+      - /bin/sh
+      - -c
+      - sed -e "s/@RUNNER_CAPACITY@/$$RUNNER_CAPACITY/" -e "s/@JOB_TIMEOUT@/$$JOB_TIMEOUT/" /config.tmpl.yaml > /tmp/config.yaml && exec /usr/local/bin/run.sh
+    environment:
+      CONFIG_FILE: /tmp/config.yaml
+      RUNNER_CAPACITY: ${RUNNER_CAPACITY:-8}
+      JOB_TIMEOUT: ${JOB_TIMEOUT:-5m}
+      GITEA_INSTANCE_URL: http://gitea:3000
+      GITEA_RUNNER_REGISTRATION_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN in .env}
+      GITEA_RUNNER_NAME: skeld-runner-1
+    volumes:
+      - ./runner/config.yaml:/config.tmpl.yaml:ro,z
+      - runner-data:/data
+    tmpfs:
+      - /tmp:size=32m
+      - /root:size=32m
+    networks:
+      - skeld-core
+      - skeld-ctl
+    depends_on:
+      gitea:
+        condition: service_healthy
+      jobguard:
+        condition: service_started
+    mem_limit: 128m
+    cpus: 1
+    pids_limit: 128
+
+  # Inner Docker for jobs. Privileged is required to run dockerd + gVisor; it has
+  # no network at all and only exposes a unix socket (volume dind-sock) to jobguard.
+  # Its limits are the global cap for all jobs together.
+  dind:
+    build: ./dind
+    image: skeldhub-dind:local
+    privileged: true
+    network_mode: none
+    restart: unless-stopped
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+      DIND_DISK_SIZE: ${DIND_DISK_SIZE:-10G}   # hard cap of host disk used by all jobs together
+      JOB_DISK: ${JOB_DISK:-1G}                # rootfs limit per job container
+      TINI_SUBREAPER: "1"   # our entrypoint is PID 1; let tini reap shim zombies
+    volumes:
+      # holds only the sparse disk image (max DIND_DISK_SIZE), see dind/entrypoint.sh
+      - dind-data:/var/lib/skeld-disk
+      - dind-sock:/run/dind
+    mem_limit: ${DIND_MEMORY:-3g}
+    cpus: ${DIND_CPUS:-4}
+    pids_limit: 4096
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "docker image inspect skeld-job:1 >/dev/null && docker network inspect skeld-jobs >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+volumes:
+  gitea-data:
+  gitea-config:
+  runner-data:
+  dind-data:
+  dind-sock:
+
+networks:
+  skeld-core: {}
+  # runner <-> jobguard only
+  skeld-ctl:
+    internal: true

@@ -1,0 +1,60 @@
+challenges:
+  - overrideId: asteroid-relay
+    category: misc
+    name: '[Easy] Asteroid Relay'
+    author: pegielm
+    description: |
+      The ADS-MK4 asteroid-defense unit survived the communications failure,
+      but it no longer trusts the ship computer. It only exposes a recovery
+      panel and asks for the base URL of a mainframe.
+
+      Make your own HTTP endpoint impersonate the ship computer. Observe the
+      unit's requests, recover the protocol, bring the weapon controller back
+      online, and find what its newly enabled listener exposes.
+
+      The unit sends JSON requests to paths below the URL you submit. You need
+      a public endpoint reachable on standard HTTP(S) port 80 or 443; request-bin
+      services are useful for reconnaissance, but completing the negotiation
+      requires dynamic replies.
+    tags:
+      - map:wep-asteroids
+    flags:
+      rctf:
+        file: src/flag.txt
+    scoring:
+      initialValue: 500
+      minimumValue: 100
+    instancerConfig:
+      challengeIntegrationId: asteroid-relay   # never change after launch
+      timeoutMilliseconds: 1800000             # 30 min, players can extend
+      extendable: true
+      config:
+        services:
+          app:
+            image: 127.0.0.1:5000/ckctf-asteroid-relay:latest
+            networks:
+              - callback
+            expose:
+              - '8080'
+            mem_limit: 64m
+            cpus: 0.25
+            pids_limit: 32
+        networks:
+          # Exception to the no-internet default: the unit must call the
+          # player's public server. app.py refuses private/internal addresses.
+          callback:
+            driver: bridge
+            internal: false
+      expose:
+        - kind: https
+          hostPrefix: asteroid-relay
+          containerName: app
+          containerPort: 8080
+          title: Open ADS-MK4 recovery panel
+
+deployment:
+  images:
+    - path: src
+      name: ckctf-asteroid-relay
+      tag: latest
+      registryName: instancer

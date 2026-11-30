@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="14" fill="#1a2230"/>
+  <circle cx="60" cy="46" r="22" fill="#3a4a63"/>
+  <path d="M22 108 Q22 74 60 74 Q98 74 98 108 Z" fill="#3a4a63"/>
+  <text x="60" y="116" text-anchor="middle" fill="#6b7a92" font-family="monospace" font-size="11">no pfp</text>
+</svg>

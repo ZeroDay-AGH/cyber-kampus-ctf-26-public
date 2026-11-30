@@ -1,0 +1,7 @@
+# build intermediates (the build runs in $WORK, default ~/build/sealed-cargo, but just in case)
+src/work/
+*.raw
+*.qcow2
+*.iso
+id_build*
+OPUS_CHECKLIST.md

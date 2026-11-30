@@ -1,0 +1,12 @@
+{{template "base/head" .}}
+<div role="main" aria-label="SkeldHub" class="page-content home">
+	<div class="skeld-hero">
+		<img src="{{AssetUrlPrefix}}/img/logo.svg" alt="SkeldHub" width="160" height="160">
+		<h1 class="skeld-wordmark">Skeld<span>Hub</span></h1>
+		{{if not .IsSigned}}
+			<a class="ui primary button" href="{{AppSubUrl}}/user/login">{{ctx.Locale.Tr "sign_in"}}</a>
+			<a class="skeld-register" href="{{AppSubUrl}}/register">No account yet? Register</a>
+		{{end}}
+	</div>
+</div>
+{{template "base/footer" .}}
